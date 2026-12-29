@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>지반공학 심화 Adv.08 암반공학(Hoek-Brown)·NATM 및 TBM 터널 실무 인터랙티브</title>
+<style>
+:root {
+  --bg:#060A12; --bg-elev:#0D1524; --bg-card:rgba(15,23,42,0.92);
+  --fg:#F8FAFC; --fg-muted:#94A3B8; --line:rgba(255,255,255,0.15); --line-strong:rgba(255,255,255,0.30);
+  --accent:#F97316; --blue:#38BDF8; --teal:#2DD4BF; --red:#F87171; --green:#4ADE80; --gold:#FDE047;
+  --font-sans:"Pretendard","맑은 고딕","Malgun Gothic",-apple-system,sans-serif;
+  --font-math:"Cambria Math","STIX Two Math","Times New Roman",Georgia,serif;
+}
+html[data-theme="light"] {
+  --bg:#F4F7FB; --bg-elev:#FFFFFF; --bg-card:rgba(255,255,255,0.97);
+  --fg:#0F172A; --fg-muted:#475569; --line:rgba(15,23,42,0.14); --line-strong:rgba(15,23,42,0.30);
+  --accent:#EA580C; --blue:#1D4ED8; --teal:#0F766E; --red:#DC2626; --green:#15803D; --gold:#B45309;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--font-sans);}
+.hud-top{position:fixed;top:0;left:0;right:0;height:54px;z-index:60;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid var(--line);background:rgba(6,10,18,0.94);backdrop-filter:blur(12px);}
+html[data-theme="light"] .hud-top{background:rgba(255,255,255,0.95);}
+.hud-brand{font-size:15px;font-weight:900;display:flex;align-items:center;gap:10px;}
+.hud-brand .tag{background:var(--accent);color:#fff;padding:3px 10px;border-radius:999px;font-size:12px;}
+.hud-controls{display:flex;align-items:center;gap:8px;}
+.hud-btn{background:transparent;color:var(--fg);border:1px solid var(--line-strong);padding:6px 13px;font-size:13px;font-weight:700;cursor:pointer;border-radius:999px;font-family:inherit;text-decoration:none;}
+.hud-btn:hover{background:var(--accent);border-color:var(--accent);color:#fff;}
+.hud-counter{font-size:13.5px;font-weight:900;color:var(--blue);margin-right:4px;}
+.progress-rail{position:fixed;top:54px;left:0;right:0;height:3px;z-index:61;background:var(--line);}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--accent));transition:width .35s ease;}
+.deck{position:fixed;inset:57px 0 48px 0;overflow:hidden;}
+.slide{position:absolute;inset:0;padding:20px 34px 24px;display:flex;flex-direction:column;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(14px);transition:opacity .4s ease,transform .4s ease,visibility 0s linear .4s;overflow-y:auto;}
+.slide.active{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0);transition:opacity .4s ease,transform .4s ease,visibility 0s;}
+.s-eyebrow{font-size:12px;font-weight:900;letter-spacing:.12em;color:var(--gold);margin-bottom:4px;}
+.s-title{font-size:clamp(22px,2.5vw,31px);font-weight:900;margin-bottom:14px;}
+.hero-slide{padding:0;justify-content:center;align-items:center;}
+.hero-bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(0.42);}
+.hero-overlay{position:absolute;inset:0;background:radial-gradient(circle at 30% 40%, rgba(11,25,54,0.35), rgba(6,10,18,0.92));}
+.hero-content{position:relative;z-index:2;max-width:960px;padding:30px;text-align:center;color:#F8FAFC;}
+.hero-title{font-size:clamp(32px,4.5vw,54px);font-weight:900;line-height:1.15;margin:10px 0 12px;}
+.hero-title span{color:var(--gold);}
+.hero-sub{font-size:clamp(15px,1.9vw,21px);color:#E2E8F0;font-weight:700;margin-bottom:20px;}
+.hero-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:24px;}
+.hero-pills span{background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.28);padding:6px 14px;border-radius:999px;font-size:13px;font-weight:800;}
+.hero-cta{display:flex;justify-content:center;gap:12px;margin-bottom:16px;flex-wrap:wrap;}
+.start-btn{background:linear-gradient(135deg,#F97316,#EA580C);color:#fff;border:none;padding:13px 34px;border-radius:999px;font-size:17px;font-weight:900;cursor:pointer;font-family:inherit;}
+.sec-btn{background:rgba(255,255,255,0.15);color:#fff;border:1px solid rgba(255,255,255,0.32);padding:13px 24px;border-radius:999px;font-size:15px;font-weight:800;text-decoration:none;}
+.hero-meta{font-size:13.5px;color:#CBD5E1;font-weight:700;}
+.grid-2-wide{display:grid;grid-template-columns:1.05fr 0.95fr;gap:18px;align-items:start;}
+.card{background:var(--bg-card);border:1px solid var(--line);border-radius:15px;padding:18px 20px;}
+.c-head{font-size:18px;font-weight:900;color:var(--blue);margin-bottom:8px;}
+.lead-p{font-size:15.5px;line-height:1.7;margin-bottom:12px;}
+.kpi-col{display:flex;flex-direction:column;gap:8px;}
+.kpi-chip{background:rgba(56,189,248,0.13);border-left:4px solid var(--blue);padding:9px 13px;border-radius:9px;font-size:14.8px;font-weight:800;}
+.bullet-list{padding-left:20px;display:flex;flex-direction:column;gap:9px;font-size:15.2px;line-height:1.65;}
+.fig-box{background:#FFFFFF;border-radius:14px;padding:10px;text-align:center;border:2px solid var(--line);cursor:zoom-in;}
+.fig-box img{max-width:100%;max-height:290px;width:auto;height:auto;object-fit:contain;display:block;margin:0 auto;}
+.fig-box figcaption{margin-top:7px;font-size:13px;font-weight:900;color:#0F172A;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;}
+.zoom-hint{background:#E0F2FE;color:#0369A1;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;}
+.zoom-modal{position:fixed;inset:0;z-index:200;background:rgba(2,6,23,0.92);display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;cursor:zoom-out;}
+.zoom-modal.open{display:flex;}
+.zoom-modal img{max-width:94vw;max-height:82vh;background:#fff;padding:14px;border-radius:16px;object-fit:contain;}
+.zoom-modal p{color:#F8FAFC;font-size:16px;font-weight:800;margin-top:12px;}
+.ex-card{background:var(--bg-card);border:1px solid var(--line);border-radius:15px;padding:20px;}
+.ex-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:14px;font-weight:900;color:var(--teal);}
+.ex-badge{background:var(--accent);color:#fff;padding:3px 11px;border-radius:999px;font-size:13px;}
+.ex-prob{font-size:15.5px;line-height:1.66;background:rgba(56,189,248,0.12);padding:12px 15px;border-radius:11px;margin-bottom:12px;}
+.ex-steps{list-style:none;padding-left:0;display:flex;flex-direction:column;gap:8px;font-size:15.5px;line-height:1.66;margin-bottom:12px;}
+.ex-ans{background:rgba(74,222,128,0.16);border:2px solid rgba(74,222,128,0.5);padding:10px 14px;border-radius:11px;font-size:16px;font-weight:900;margin-bottom:9px;}
+.pitfall{background:rgba(248,113,113,0.14);border:1.5px solid rgba(248,113,113,0.45);padding:9px 13px;border-radius:11px;font-size:14.5px;color:var(--red);font-weight:800;}
+.cbt-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.cbt-card{background:var(--bg-card);border:1px solid var(--line);border-radius:14px;padding:16px;}
+.cbt-src{display:inline-block;background:rgba(249,115,22,0.18);color:var(--accent);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:900;margin-bottom:8px;}
+.cbt-q{font-size:15px;font-weight:800;line-height:1.55;margin-bottom:10px;}
+.cbt-opts{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.cbt-opt{background:rgba(255,255,255,0.06);color:var(--fg);border:1.5px solid var(--line-strong);border-radius:10px;padding:9px 11px;font-size:13.5px;font-weight:800;cursor:pointer;text-align:left;font-family:inherit;}
+.cbt-opt.ok{background:rgba(74,222,128,0.24);border-color:var(--green);}
+.cbt-opt.no{background:rgba(248,113,113,0.24);border-color:var(--red);}
+.cbt-exp{display:none;margin-top:9px;padding:9px 11px;border-radius:9px;background:rgba(56,189,248,0.14);font-size:13.5px;line-height:1.55;}
+.gtbl{width:100%;border-collapse:collapse;font-size:13.5px;}
+.gtbl th{background:rgba(56,189,248,0.2);color:var(--fg);padding:8px 10px;text-align:left;border-bottom:2px solid var(--blue);}
+.gtbl td{padding:7px 10px;border-bottom:1px solid var(--line);}
+.code-box{background:#020617;color:#E2E8F0;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13px;line-height:1.55;overflow-x:auto;max-height:420px;font-family:Consolas,"D2Coding",monospace;}
+.hud-bot{position:fixed;bottom:0;left:0;right:0;height:48px;z-index:60;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-top:1px solid var(--line);background:rgba(6,10,18,0.94);}
+html[data-theme="light"] .hud-bot{background:rgba(255,255,255,0.95);}
+@media(max-width:920px){
+  .grid-2-wide,.cbt-grid,.cbt-opts{grid-template-columns:1fr;}
+  .slide{padding:14px 14px 28px;} .hud-top{padding:0 10px;height:48px;}
+  .hud-brand{font-size:12px;} .hud-brand span:last-child{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .hud-btn{padding:5px 9px;font-size:11.5px;} .deck{inset:51px 0 44px 0;} .hud-bot{height:44px;padding:0 10px;}
+}
+</style>
+</head>
+<body>
+<header class="hud-top">
+  <div class="hud-brand"><span class="tag">실무심화 Adv.08</span><span>암반공학(Hoek-Brown)·NATM 및 TBM 터널 실무 (Rock Engineering, NATM & TBM Tunneling)</span></div>
+  <div class="hud-controls">
+    <span class="hud-counter" id="slideCounter">1 / 9</span>
+    <a class="hud-btn" href="지반공학_심화_Adv08_암반공학_NATM_TBM_강의노트.pdf" target="_blank">PDF</a>
+    <button class="hud-btn" onclick="toggleTheme()">테마</button>
+    <a class="hud-btn" href="../index.html">포털</a>
+  </div>
+</header>
+<div class="progress-rail"><div class="progress-fill" id="progFill"></div></div>
+<main class="deck" id="deck">
+
+<section class="slide active hero-slide">
+  <div class="hero-bg" style="background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NjAgNDQwIiB3aWR0aD0iOTYwIiBoZWlnaHQ9IjQ0MCI+DQo8ZGVmcz4NCiAgPHN0eWxlPg0KICAgIC50LXRpdGxlIHsgZm9udDogODAwIDE3LjVweCAiUHJldGVuZGFyZCIsIk1hbGd1biBHb3RoaWMiLHNhbnMtc2VyaWY7IGZpbGw6ICMwRjIzNEI7IH0NCiAgICAudC1zdWIgeyBmb250OiA3MDAgMTNweCAiUHJldGVuZGFyZCIsIk1hbGd1biBHb3RoaWMiLHNhbnMtc2VyaWY7IGZpbGw6ICMzMzQxNTU7IH0NCiAgICAudC1sYmwgeyBmb250OiA3MDAgMTMuNXB4ICJDYW1icmlhIE1hdGgiLCJUaW1lcyBOZXcgUm9tYW4iLHNlcmlmOyBmaWxsOiAjMEYxNzJBOyB9DQogICAgLnQtc20geyBmb250OiA2MDAgMTJweCAiUHJldGVuZGFyZCIsIk1hbGd1biBHb3RoaWMiLHNhbnMtc2VyaWY7IGZpbGw6ICM0NzU1Njk7IH0NCiAgICAudC1hY2MgeyBmb250OiA4MDAgMTNweCAiUHJldGVuZGFyZCIsIk1hbGd1biBHb3RoaWMiLHNhbnMtc2VyaWY7IGZpbGw6ICNFQTU4MEM7IH0NCiAgPC9zdHlsZT4NCiAgPG1hcmtlciBpZD0iYXJyIiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjgiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI3IiBtYXJrZXJIZWlnaHQ9IjciIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj4NCiAgICA8cGF0aCBkPSJNIDAgMSBMIDEwIDUgTCAwIDkgeiIgZmlsbD0iIzBGMjM0QiIvPg0KICA8L21hcmtlcj4NCiAgPG1hcmtlciBpZD0iYXJyLW8iIHZpZXdCb3g9IjAgMCAxMCAxMCIgcmVmWD0iOCIgcmVmWT0iNSIgbWFya2VyV2lkdGg9IjciIG1hcmtlckhlaWdodD0iNyIgb3JpZW50PSJhdXRvLXN0YXJ0LXJldmVyc2UiPg0KICAgIDxwYXRoIGQ9Ik0gMCAxIEwgMTAgNSBMIDAgOSB6IiBmaWxsPSIjRUE1ODBDIi8+DQogIDwvbWFya2VyPg0KICA8bWFya2VyIGlkPSJhcnItYiIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSI4IiByZWZZPSI1IiBtYXJrZXJXaWR0aD0iNyIgbWFya2VySGVpZ2h0PSI3IiBvcmllbnQ9ImF1dG8tc3RhcnQtcmV2ZXJzZSI+DQogICAgPHBhdGggZD0iTSAwIDEgTCAxMCA1IEwgMCA5IHoiIGZpbGw9IiMwMjg0QzciLz4NCiAgPC9tYXJrZXI+DQo8L2RlZnM+DQo8cmVjdCB3aWR0aD0iOTYwIiBoZWlnaHQ9IjQ0MCIgZmlsbD0iI0ZGRkZGRiIvPg0KDQo8cmVjdCB3aWR0aD0iOTYwIiBoZWlnaHQ9IjQ0MCIgZmlsbD0iIzBCMTkzNiIvPg0KPCEtLSBTb2lsIHN0cmF0YSAtLT4NCjxyZWN0IHg9IjAiIHk9IjEzMCIgd2lkdGg9Ijk2MCIgaGVpZ2h0PSI2MCIgZmlsbD0iIzkyNDAwRSIgZmlsbC1vcGFjaXR5PSIwLjQyIi8+DQo8cmVjdCB4PSIwIiB5PSIxOTAiIHdpZHRoPSI5NjAiIGhlaWdodD0iOTUiIGZpbGw9IiMxRTNBNUYiIGZpbGwtb3BhY2l0eT0iMC42NSIvPg0KPHJlY3QgeD0iMCIgeT0iMjg1IiB3aWR0aD0iOTYwIiBoZWlnaHQ9IjE1NSIgZmlsbD0iIzFFMjkzQiIvPg0KPGxpbmUgeDE9IjAiIHkxPSIxODUiIHgyPSI5NjAiIHkyPSIxODUiIHN0cm9rZT0iIzM4QkRGOCIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtZGFzaGFycmF5PSIxMCA2Ii8+DQo8IS0tIERlZXAgQnJhY2VkIEV4Y2F2YXRpb24gLS0+DQo8cmVjdCB4PSI3MCIgeT0iMTMwIiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjEzNSIgZmlsbD0iIzBGMTcyQSIgc3Ryb2tlPSIjRjhGQUZDIiBzdHJva2Utd2lkdGg9IjIiLz4NCjxyZWN0IHg9IjY0IiB5PSIxMzAiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxOTAiIGZpbGw9IiNFQTU4MEMiLz4NCjxyZWN0IHg9IjMwNiIgeT0iMTMwIiB3aWR0aD0iMTAiIGhlaWdodD0iMTkwIiBmaWxsPSIjRUE1ODBDIi8+DQo8bGluZSB4MT0iNzQiIHkxPSIxNjgiIHgyPSIzMDYiIHkyPSIxNjgiIHN0cm9rZT0iIzM4QkRGOCIgc3Ryb2tlLXdpZHRoPSI0Ii8+DQo8bGluZSB4MT0iNzQiIHkxPSIyMTUiIHgyPSIzMDYiIHkyPSIyMTUiIHN0cm9rZT0iIzM4QkRGOCIgc3Ryb2tlLXdpZHRoPSI0Ii8+DQo8IS0tIEdyb3VuZCBBbmNob3JzIC0tPg0KPGxpbmUgeDE9IjMxNiIgeTE9IjE4MCIgeDI9IjQwNSIgeTI9IjIyNSIgc3Ryb2tlPSIjRkRCQTc0IiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWRhc2hhcnJheT0iNiAzIi8+DQo8bGluZSB4MT0iMzE2IiB5MT0iMjMwIiB4Mj0iNDA1IiB5Mj0iMjc1IiBzdHJva2U9IiNGREJBNzQiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtZGFzaGFycmF5PSI2IDMiLz4NCjwhLS0gUGlsZWQgUmFmdCBGb3VuZGF0aW9uIC0tPg0KPHJlY3QgeD0iNDYwIiB5PSIxMDIiIHdpZHRoPSIxOTAiIGhlaWdodD0iMjgiIGZpbGw9IiNDQkQ1RTEiIHN0cm9rZT0iIzM4QkRGOCIgc3Ryb2tlLXdpZHRoPSIyIi8+DQo8cmVjdCB4PSI0ODUiIHk9IjEzMCIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE4NSIgZmlsbD0iIzk0QTNCOCIvPg0KPHJlY3QgeD0iNTQ4IiB5PSIxMzAiIHdpZHRoPSIxNCIgaGVpZ2h0PSIxODUiIGZpbGw9IiM5NEEzQjgiLz4NCjxyZWN0IHg9IjYxMSIgeT0iMTMwIiB3aWR0aD0iMTQiIGhlaWdodD0iMTg1IiBmaWxsPSIjOTRBM0I4Ii8+DQo8IS0tIE5BVE0vVEJNIFR1bm5lbCAtLT4NCjxjaXJjbGUgY3g9IjgwNSIgY3k9IjM0MCIgcj0iNTYiIGZpbGw9IiMwRjE3MkEiIHN0cm9rZT0iI0VBNTgwQyIgc3Ryb2tlLXdpZHRoPSI1Ii8+DQo8Y2lyY2xlIGN4PSI4MDUiIGN5PSIzNDAiIHI9IjY4IiBmaWxsPSJub25lIiBzdHJva2U9IiMzOEJERjgiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWRhc2hhcnJheT0iNiA0Ii8+DQo8IS0tIEdyaWQgb3ZlcmxheSAtLT4NCjxnIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLW9wYWNpdHk9IjAuMDgiIHN0cm9rZS13aWR0aD0iMSI+DQogIDxsaW5lIHgxPSIwIiB5MT0iODAiIHgyPSI5NjAiIHkyPSI4MCIvPjxsaW5lIHgxPSIwIiB5MT0iMjQwIiB4Mj0iOTYwIiB5Mj0iMjQwIi8+PGxpbmUgeDE9IjAiIHkxPSIzNjAiIHgyPSI5NjAiIHkyPSIzNjAiLz4NCiAgPGxpbmUgeDE9IjE2MCIgeTE9IjAiIHgyPSIxNjAiIHkyPSI0NDAiLz48bGluZSB4MT0iMzIwIiB5MT0iMCIgeDI9IjMyMCIgeTI9IjQ0MCIvPjxsaW5lIHgxPSI0ODAiIHkxPSIwIiB4Mj0iNDgwIiB5Mj0iNDQwIi8+DQogIDxsaW5lIHgxPSI2NDAiIHkxPSIwIiB4Mj0iNjQwIiB5Mj0iNDQwIi8+PGxpbmUgeDE9IjgwMCIgeTE9IjAiIHgyPSI4MDAiIHkyPSI0NDAiLz4NCjwvZz4NCg0KPC9zdmc+');"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="s-eyebrow">AJOU UNIVERSITY · PRACTITIONER &amp; PE ADVANCED EDITION</div>
+    <h1 class="hero-title">지반공학 심화 Adv.08<br><span>암반공학(Hoek-Brown)·NATM 및 TBM 터널 실무</span></h1>
+    <div class="hero-sub">Rock Engineering, NATM & TBM Tunneling · KDS 27 17 00 · Hoek-Brown(GSI, mb, s, a) · Convergence-Confinement(GRC-SCC-LDP) · 강관다단·TBM 막장압 관리</div>
+    <div class="hero-pills"><span>KDS 27 17 00</span><span>Hoek-Brown (GSI)</span><span>GRC-SCC-LDP</span><span>막장 선행변위 (u0)</span><span>TBM 막장압 (EPB/Slurry)</span></div>
+    <div class="hero-cta">
+      <button class="start-btn" onclick="goSlide(1)">심화 강의 시작</button>
+      <a class="sec-btn" href="지반공학_심화_Adv08_암반공학_NATM_TBM_강의노트.pdf" target="_blank">심화 강의노트 PDF</a>
+    </div>
+    <div class="hero-meta">아주대학교 건설시스템공학과 · 홍순호 특임교수 · KDS 실무·기술사 심화</div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="s-eyebrow">PE &amp; DESIGN REVIEW CHECKPOINTS · 핵심 설계심의 포인트</div>
+  <h2 class="s-title">암반공학(Hoek-Brown)·NATM 및 TBM 터널 실무 실무 핵심 도해 및 심의 체크포인트</h2>
+  <div class="grid-2-wide">
+    <div class="card">
+      <div class="c-head">실무·기술사 핵심 체크포인트</div>
+      <ul class="bullet-list"><li>KDS 27 17 00 원문과 적용 범위는 확인 못 함. 공법별 적용 조항을 대조하고 지보 변경에 필요한 계측·막장 관찰 기록을 설계도서에 명시한다.</li>
+<li>일반화 Hoek–Brown 식 σ₁′=σ₃′+<i>σ</i><sub>ci</sub>(mbσ₃′/<i>σ</i><sub>ci</sub>+s)^a에서 σci는 무결암 일축압축강도이다. 등가 c′, φ′ 산정 시 굴착부 구속압 범위를 명시하고 지배 절리는 별도 검토한다.</li>
+<li>NATM 수렴구속법에서는 LDP로 설치변위 ui를 정하고 SCC를 ui에서 시작한다. GRC 교점의 반력과 숏크리트 재령별 내력을 대조하고 강관 중첩부의 천단침하를 추적한다.</li>
+<li>토압식(EPB)은 배토량과 챔버압을, 이수식(Slurry)은 송배니 유량차와 이수압을 함께 본다. 센서 표고를 환산해 붕괴 하한과 분출·융기 상한 사이의 운전 범위를 정한다.</li></ul>
+    </div>
+    <figure class="fig-box" onclick="openZoom(this)">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NjAgNDQwIiB3aWR0aD0iOTYwIiBoZWlnaHQ9IjQ0MCI+DQo8ZGVmcz4NCiAgPHN0eWxlPg0KICAgIC50LXRpdGxlIHsgZm9udDogODAwIDE3LjVweCAiUHJldGVuZGFyZCIsIk1hbGd1biBHb3RoaWMiLHNhbnMtc2VyaWY7IGZpbGw6ICMwRjIzNEI7IH0NCiAgICAudC1zdWIgeyBmb250OiA3MDAgMTNweCAiUHJldGVuZGFyZCIsIk1hbGd1biBHb3RoaWMiLHNhbnMtc2VyaWY7IGZpbGw6ICMzMzQxNTU7IH0NCiAgICAudC1sYmwgeyBmb250OiA3MDAgMTMuNXB4ICJDYW1icmlhIE1hdGgiLCJUaW1lcyBOZXcgUm9tYW4iLHNlcmlmOyBmaWxsOiAjMEYxNzJBOyB9DQogICAgLnQtc20geyBmb250OiA2MDAgMTJweCAiUHJldGVuZGFyZCIsIk1hbGd1biBHb3RoaWMiLHNhbnMtc2VyaWY7IGZpbGw6ICM0NzU1Njk7IH0NCiAgICAudC1hY2MgeyBmb250OiA4MDAgMTNweCAiUHJldGVuZGFyZCIsIk1hbGd1biBHb3RoaWMiLHNhbnMtc2VyaWY7IGZpbGw6ICNFQTU4MEM7IH0NCiAgPC9zdHlsZT4NCiAgPG1hcmtlciBpZD0iYXJyIiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjgiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI3IiBtYXJrZXJIZWlnaHQ9IjciIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj4NCiAgICA8cGF0aCBkPSJNIDAgMSBMIDEwIDUgTCAwIDkgeiIgZmlsbD0iIzBGMjM0QiIvPg0KICA8L21hcmtlcj4NCiAgPG1hcmtlciBpZD0iYXJyLW8iIHZpZXdCb3g9IjAgMCAxMCAxMCIgcmVmWD0iOCIgcmVmWT0iNSIgbWFya2VyV2lkdGg9IjciIG1hcmtlckhlaWdodD0iNyIgb3JpZW50PSJhdXRvLXN0YXJ0LXJldmVyc2UiPg0KICAgIDxwYXRoIGQ9Ik0gMCAxIEwgMTAgNSBMIDAgOSB6IiBmaWxsPSIjRUE1ODBDIi8+DQogIDwvbWFya2VyPg0KICA8bWFya2VyIGlkPSJhcnItYiIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSI4IiByZWZZPSI1IiBtYXJrZXJXaWR0aD0iNyIgbWFya2VySGVpZ2h0PSI3IiBvcmllbnQ9ImF1dG8tc3RhcnQtcmV2ZXJzZSI+DQogICAgPHBhdGggZD0iTSAwIDEgTCAxMCA1IEwgMCA5IHoiIGZpbGw9IiMwMjg0QzciLz4NCiAgPC9tYXJrZXI+DQo8L2RlZnM+DQo8cmVjdCB3aWR0aD0iOTYwIiBoZWlnaHQ9IjQ0MCIgZmlsbD0iI0ZGRkZGRiIvPg0KDQo8dGV4dCB4PSI0ODAiIHk9IjMyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBjbGFzcz0idC10aXRsZSI+SG9lay1Ccm93biBGYWlsdXJlIEVudmVsb3BlICZhbXA7IENvbnZlcmdlbmNlLUNvbmZpbmVtZW50IChHUkMtU0NDLUxEUCk8L3RleHQ+DQo8cmVjdCB4PSIyOCIgeT0iNTYiIHdpZHRoPSI0NDAiIGhlaWdodD0iMzU0IiByeD0iMTIiIGZpbGw9IiNGOEZBRkMiIHN0cm9rZT0iI0NCRDVFMSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4NCjx0ZXh0IHg9IjI0OCIgeT0iODQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGNsYXNzPSJ0LXN1YiI+KGEpIEdlbmVyYWxpemVkIEhvZWstQnJvd24g67mE7ISg7ZiVIOyVlOuwmOqwleuPhDwvdGV4dD4NCjxsaW5lIHgxPSI4MiIgeTE9IjMzMCIgeDI9IjQzMCIgeTI9IjMzMCIgc3Ryb2tlPSIjMEYyMzRCIiBzdHJva2Utd2lkdGg9IjIiIG1hcmtlci1lbmQ9InVybCgjYXJyKSIvPg0KPGxpbmUgeDE9IjgyIiB5MT0iMzMwIiB4Mj0iODIiIHkyPSIxMTIiIHN0cm9rZT0iIzBGMjM0QiIgc3Ryb2tlLXdpZHRoPSIyIiBtYXJrZXItZW5kPSJ1cmwoI2FycikiLz4NCjxwYXRoIGQ9Ik0gODIgMjkyIFEgMTg1IDIwOCA0MDUgMTMyIiBmaWxsPSJub25lIiBzdHJva2U9IiMwRjIzNEIiIHN0cm9rZS13aWR0aD0iMy41Ii8+DQo8bGluZSB4MT0iODIiIHkxPSIyNzYiIHgyPSIzOTUiIHkyPSIxNDgiIHN0cm9rZT0iI0VBNTgwQyIgc3Ryb2tlLXdpZHRoPSIyLjIiIHN0cm9rZS1kYXNoYXJyYXk9IjYgMyIvPg0KPHRleHQgeD0iMzE1IiB5PSIxMzgiIGNsYXNzPSJ0LWxibCI+SG9lay1Ccm93biAoR1NJKTwvdGV4dD4NCjx0ZXh0IHg9IjMxNSIgeT0iMjA2IiBjbGFzcz0idC1hY2MiPuuTseqwgCBNb2hyLUNvdWxvbWIgKGMsIM+GKTwvdGV4dD4NCjx0ZXh0IHg9IjI1NSIgeT0iMzU2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBjbGFzcz0idC1zbSI+7LWc7IaM7KO87J2R66ClIM+DMycgKE1QYSk8L3RleHQ+DQo8dGV4dCB4PSIyNDgiIHk9IjM5MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgY2xhc3M9InQtbGJsIj7PgzEnID0gz4MzJyArIM+DY2kgKG1iwrfPgzMnL8+DY2kgKyBzKV5hPC90ZXh0Pg0KDQo8cmVjdCB4PSI0OTIiIHk9IjU2IiB3aWR0aD0iNDQwIiBoZWlnaHQ9IjM1NCIgcng9IjEyIiBmaWxsPSIjRjhGQUZDIiBzdHJva2U9IiNDQkQ1RTEiIHN0cm9rZS13aWR0aD0iMS41Ii8+DQo8dGV4dCB4PSI3MTIiIHk9Ijg0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBjbGFzcz0idC1zdWIiPihiKSDsooXrsKntlqUg67OA7JyE7ZSE66Gc7YyM7J28IChMRFApICZhbXA7IOunieyepSDshKDtlonrs4DsnIQ8L3RleHQ+DQo8bGluZSB4MT0iNTM4IiB5MT0iMjk1IiB4Mj0iODk1IiB5Mj0iMjk1IiBzdHJva2U9IiMwRjIzNEIiIHN0cm9rZS13aWR0aD0iMiIgbWFya2VyLWVuZD0idXJsKCNhcnIpIi8+DQo8bGluZSB4MT0iNjk1IiB5MT0iMTE2IiB4Mj0iNjk1IiB5Mj0iMzEwIiBzdHJva2U9IiNFQTU4MEMiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtZGFzaGFycmF5PSI2IDMiLz4NCjxwYXRoIGQ9Ik0gNTU1IDI5MiBDIDYzNSAyOTAsIDY3NSAyNjgsIDY5NSAyMzIgQyA3MjUgMTgyLCA3ODAgMTQ4LCA4ODIgMTQ0IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMjg0QzciIHN0cm9rZS13aWR0aD0iMy41Ii8+DQo8Y2lyY2xlIGN4PSI2OTUiIGN5PSIyMzIiIHI9IjYiIGZpbGw9IiNFQTU4MEMiLz4NCjx0ZXh0IHg9IjY5NSIgeT0iMzI4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBjbGFzcz0idC1hY2MiPuunieyepeuptCAoeCA9IDApPC90ZXh0Pg0KPHRleHQgeD0iNzgwIiB5PSIyMzAiIGNsYXNzPSJ0LWxibCI+dTAg4omIICgxLzMpIHVtYXjCt2V4cCjiiJIwLjE1IFJwL1IpPC90ZXh0Pg0KPHRleHQgeD0iNjE1IiB5PSIyNTUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGNsYXNzPSJ0LXNtIj7rr7jqtbTssKkg7KCE67CpPC90ZXh0Pg0KPHRleHQgeD0iODE1IiB5PSIxMzYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGNsYXNzPSJ0LXNtIj7qtbTssKkg7ZuE67CpICh1bWF4KTwvdGV4dD4NCjx0ZXh0IHg9IjcxMiIgeT0iMzkwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBjbGFzcz0idC1sYmwiPlRCTSDrp4nsnqXslZU6IHBfZmFjZSA9IHUgKyBLYcK3z4N2JyArIM6UcDwvdGV4dD4NCg0KPC9zdmc+" alt="그림 8.1 Generalized Hoek-Brown 파괴포락선과 종방향 변위프로파일(LDP)">
+      <figcaption>그림 8.1 Generalized Hoek-Brown 파괴포락선과 종방향 변위프로파일(LDP) <span class="zoom-hint">클릭 확대</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="s-eyebrow">PROJECT CASE · 실무 프로젝트 연계 사례</div>
+  <h2 class="s-title">도심 터널의 파쇄대 통과</h2>
+  <div class="card">
+    <p class="lead-p">가상 도시철도 현장으로 수치는 예시이다. 선진시추에서 폭 8 m의 파쇄대를 확인하고 굴진장을 1.0 m로 줄였다. 천단침하가 12 mm에 이르자 막장 이격거리별 변위와 강관다단 중첩부의 주입 기록을 대조했다. 보강 후에는 지보 설치 전 변위와 설치 후 수렴량을 구분해 다음 굴진의 지보 시점을 정했다.</p>
+    <div class="kpi-col"><div class="kpi-chip">파쇄대 폭 8 m</div>
+<div class="kpi-chip">굴진장 1.0 m</div>
+<div class="kpi-chip">천단침하 12 mm</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="s-eyebrow">PRACTITIONER SIMULATOR · CLAUDE CODE LAB</div>
+  <h2 class="s-title">Hoek-Brown 암반강도(GSI) &amp; TBM 막장압 시뮬레이터</h2>
+  <div style="flex:1;min-height:0;"><div class="adv08sim">
+<style>
+.adv08sim{--c-fg:var(--fg,#1f2937);--c-mu:var(--fg-muted,#6b7280);--c-ln:var(--line,#d1d5db);--c-ac:var(--accent,#d97706);--c-bl:var(--blue,#2563eb);--c-te:var(--teal,#0d9488);--c-bg:var(--bg-card,#ffffff);
+  box-sizing:border-box;color:var(--c-fg);background:var(--c-bg);border:1px solid var(--c-ln);border-radius:10px;padding:8px 12px;font-size:12px;line-height:1.35;max-width:100%}
+@media (prefers-color-scheme:dark){.adv08sim{--c-fg:var(--fg,#e5e7eb);--c-mu:var(--fg-muted,#9ca3af);--c-ln:var(--line,#4b5563);--c-ac:var(--accent,#fbbf24);--c-bl:var(--blue,#60a5fa);--c-te:var(--teal,#2dd4bf);--c-bg:var(--bg-card,#111827)}}
+[data-theme="dark"] .adv08sim,.dark .adv08sim{--c-fg:var(--fg,#e5e7eb);--c-mu:var(--fg-muted,#9ca3af);--c-ln:var(--line,#4b5563);--c-ac:var(--accent,#fbbf24);--c-bl:var(--blue,#60a5fa);--c-te:var(--teal,#2dd4bf);--c-bg:var(--bg-card,#111827)}
+[data-theme="light"] .adv08sim,.light .adv08sim{--c-fg:var(--fg,#1f2937);--c-mu:var(--fg-muted,#6b7280);--c-ln:var(--line,#d1d5db);--c-ac:var(--accent,#d97706);--c-bl:var(--blue,#2563eb);--c-te:var(--teal,#0d9488);--c-bg:var(--bg-card,#ffffff)}
+.adv08sim *{box-sizing:border-box}
+.adv08sim h3{margin:0 0 4px;font-size:13px;line-height:1.3;color:var(--c-fg)}
+.adv08sim .tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--c-ln);margin-bottom:6px}
+.adv08sim .tabs button{font:inherit;font-weight:600;color:var(--c-mu);background:none;border:0;border-bottom:3px solid transparent;padding:3px 10px;cursor:pointer}
+.adv08sim .tabs button[aria-selected="true"]{color:var(--c-fg);border-bottom-color:var(--c-ac)}
+.adv08sim .tabs button:focus-visible{outline:2px solid var(--c-bl);outline-offset:-2px}
+.adv08sim .panel{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.adv08sim .panel[hidden]{display:none}
+.adv08sim .side{flex:1 1 220px;min-width:0}
+.adv08sim .main{flex:999 1 400px;min-width:0}
+.adv08sim .ctl{display:block;margin:0 0 9px}
+.adv08sim .row{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+.adv08sim output{font-weight:700;color:var(--c-ac);white-space:nowrap;font-variant-numeric:tabular-nums}
+.adv08sim input[type="range"]{display:block;width:100%;margin:3px 0 0;accent-color:var(--c-ac)}
+.adv08sim .mm{display:flex;justify-content:space-between;color:var(--c-mu);font-size:11px}
+.adv08sim svg{display:block;width:100%;height:auto;max-height:270px}
+.adv08sim svg[data-svg="tbm"]{max-height:236px}
+.adv08sim svg text{fill:var(--c-fg);font-size:11px}
+.adv08sim svg text.mu{fill:var(--c-mu)}
+.adv08sim .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:6px}
+.adv08sim .kpi{border:1px solid var(--c-ln);border-radius:8px;padding:4px 7px;color:var(--c-mu);font-size:12px}
+.adv08sim .kpi b{display:block;color:var(--c-fg);font-size:15px;font-variant-numeric:tabular-nums}
+.adv08sim .kpi.big{grid-column:1 / -1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;border:2px solid var(--c-ac);color:var(--c-fg);font-weight:600}
+.adv08sim .kpi.big b{font-size:22px;color:var(--c-ac)}
+.adv08sim .foot{margin:5px 0 0;border-top:1px solid var(--c-ln);padding-top:3px;color:var(--c-mu);font-size:12px}
+@media (max-width:520px){.adv08sim .kpis{grid-template-columns:1fr 1fr}}
+</style>
+
+<h3>Hoek-Brown 암반강도(GSI) &amp; TBM 막장압 시뮬레이터 (Hoek-Brown &amp; TBM Face Pressure)</h3>
+
+<div class="tabs" role="tablist" aria-label="시뮬레이터 선택 Simulator">
+  <button type="button" role="tab" aria-selected="true">Hoek-Brown 암반강도 (Rock Mass)</button>
+  <button type="button" role="tab" aria-selected="false" tabindex="-1">TBM 막장압 (Face Pressure)</button>
+</div>
+
+<div class="panel" role="tabpanel">
+  <div class="side">
+    <label class="ctl"><span class="row"><span>지질강도지수 GSI</span><output data-out="gsi"></output></span>
+      <input type="range" data-in="gsi" min="20" max="85" step="1" value="55" aria-label="지질강도지수 Geological Strength Index GSI"><span class="mm"><span>20</span><span>85</span></span></label>
+    <label class="ctl"><span class="row"><span>무결암 상수 Intact constant m<sub>i</sub></span><output data-out="mi"></output></span>
+      <input type="range" data-in="mi" min="5" max="30" step="1" value="15" aria-label="무결암 상수 Intact rock constant mi"><span class="mm"><span>5</span><span>30</span></span></label>
+    <label class="ctl"><span class="row"><span>교란계수 Disturbance D</span><output data-out="d"></output></span>
+      <input type="range" data-in="d" min="0" max="0.8" step="0.05" value="0" aria-label="교란계수 Disturbance factor D"><span class="mm"><span>0.0</span><span>0.8</span></span></label>
+    <label class="ctl"><span class="row"><span>무결암강도 Intact UCS σ<sub>ci</sub></span><output data-out="sci"></output></span>
+      <input type="range" data-in="sci" min="20" max="150" step="1" value="60" aria-label="무결암 일축압축강도 Intact UCS (MPa)"><span class="mm"><span>20</span><span>150 MPa</span></span></label>
+  </div>
+  <div class="main">
+    <svg data-svg="hb" viewBox="0 0 420 240" role="img" aria-label="Hoek-Brown 파괴포락선 Failure envelope"></svg>
+    <div class="kpis">
+      <div class="kpi">m<sub>b</sub><b data-out="mb"></b></div>
+      <div class="kpi">s<b data-out="s"></b></div>
+      <div class="kpi">a<b data-out="a"></b></div>
+      <div class="kpi">암반 일축압축강도 σ<sub>cm</sub><b data-out="scm"></b><span data-out="ratio"></span></div>
+    </div>
+  </div>
+</div>
+
+<div class="panel" role="tabpanel" hidden>
+  <div class="side">
+    <label class="ctl"><span class="row"><span>토피고 Depth to axis z</span><output data-out="z"></output></span>
+      <input type="range" data-in="z" min="8" max="40" step="1" value="20" aria-label="토피고 Depth to tunnel axis z (m)"><span class="mm"><span>8</span><span>40 m</span></span></label>
+    <label class="ctl"><span class="row"><span>포화단위중량 γ<sub>sat</sub></span><output data-out="g"></output></span>
+      <input type="range" data-in="g" min="18" max="21" step="0.1" value="19.5" aria-label="포화단위중량 Saturated unit weight (kN/m3)"><span class="mm"><span>18</span><span>21 kN/m³</span></span></label>
+    <label class="ctl"><span class="row"><span>주동토압계수 K<sub>a</sub></span><output data-out="ka"></output></span>
+      <input type="range" data-in="ka" min="0.25" max="0.5" step="0.01" value="0.33" aria-label="주동토압계수 Active earth pressure coefficient Ka"><span class="mm"><span>0.25</span><span>0.50</span></span></label>
+    <label class="ctl"><span class="row"><span>여유압 Margin Δp</span><output data-out="dp"></output></span>
+      <input type="range" data-in="dp" min="10" max="40" step="1" value="20" aria-label="여유압 Safety margin pressure (kPa)"><span class="mm"><span>10</span><span>40 kPa</span></span></label>
+  </div>
+  <div class="main">
+    <svg data-svg="tbm" viewBox="0 0 420 240" role="img" aria-label="TBM 막장압 구성 및 심도분포 Face pressure components versus depth"></svg>
+    <div class="kpis">
+      <div class="kpi">간극수압 u<b data-out="u"></b><span data-out="uBar"></span></div>
+      <div class="kpi">유효응력 σ<sub>v</sub>'<b data-out="sv"></b><span data-out="svBar"></span></div>
+      <div class="kpi">유효토압 K<sub>a</sub>·σ<sub>v</sub>'<b data-out="ke"></b><span data-out="keBar"></span></div>
+      <div class="kpi">여유압 Δp<b data-out="dpk"></b><span data-out="dpBar"></span></div>
+      <div class="kpi big"><span>목표 막장압 Face pressure p<sub>face</sub></span><b data-out="pf"></b></div>
+    </div>
+  </div>
+</div>
+
+<p class="foot"></p>
+
+<script>
+(function () {
+  var counter = 0;
+  document.querySelectorAll('.adv08sim').forEach(function (root) {
+    counter += 1;
+    if (root.dataset.ready === '1') return;
+    root.dataset.ready = '1';
+
+    var tabs = Array.prototype.slice.call(root.querySelectorAll('[role="tab"]'));
+    var panels = Array.prototype.slice.call(root.querySelectorAll('[role="tabpanel"]'));
+    var foot = root.querySelector('.foot');
+    var notes = [
+      '일반화 Generalized Hoek-Brown (2002): σ1\' = σ3\' + σci(mb·σ3\'/σci + s)^a. σcm = σci·s^a 는 암반의 단순 일축압축강도 (simple σc of the rock mass). 무결암 Intact: mb = mi, s = 1, a = 0.5.',
+      '가정 Assumptions: 지하수위 = 지표면 (water table at ground surface), γw = 9.81 kN/m³, z는 터널 중심축까지 깊이 (to tunnel axis). p_face = u + Ka·σv\' + Δp, 1 bar = 100 kPa. 교육용 간이모델 Simplified teaching model.'
+    ];
+    var active = 0;
+    var LN = 'var(--c-ln)', MU = 'var(--c-mu)', FG = 'var(--c-fg)', AC = 'var(--c-ac)', BL = 'var(--c-bl)', TE = 'var(--c-te)', BG = 'var(--c-bg)';
+
+    function num(name) {
+      var el = root.querySelector('[data-in="' + name + '"]');
+      var v = parseFloat(el.value);
+      return Number.isFinite(v) ? v : parseFloat(el.defaultValue);
+    }
+    function out(name, text) {
+      root.querySelector('[data-out="' + name + '"]').textContent = text;
+    }
+    function line(x1, y1, x2, y2, color, extra) {
+      return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="stroke:' + color + '" ' + (extra || '') + '/>';
+    }
+    function text(x, y, s, extra) {
+      return '<text x="' + x + '" y="' + y + '" ' + (extra || '') + '>' + s + '</text>';
+    }
+    function niceStep(max, count) {
+      var raw = max / count;
+      if (raw > 0) {
+        var mag = Math.pow(10, Math.floor(Math.log10(raw)));
+        var f = raw / mag;
+        return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * mag;
+      }
+      return 1;
+    }
+    function sig4(v) {
+      return Number.isFinite(v) ? v.toPrecision(4) : '-';
+    }
+
+    function renderHB() {
+      var gsi = num('gsi'), mi = num('mi'), D = num('d'), sci = num('sci');
+      var mb = mi * Math.exp((gsi - 100) / (28 - 14 * D));
+      var s = Math.exp((gsi - 100) / (9 - 3 * D));
+      var a = 0.5 + (Math.exp(-gsi / 15) - Math.exp(-20 / 3)) / 6;
+      var scm = sci * Math.pow(s, a);
+      out('gsi', String(gsi));
+      out('mi', String(mi));
+      out('d', D.toFixed(2));
+      out('sci', sci + ' MPa');
+      out('mb', sig4(mb));
+      out('s', sig4(s));
+      out('a', sig4(a));
+      out('scm', scm.toFixed(2) + ' MPa');
+      out('ratio', 'σcm/σci = ' + (sci > 0 ? (scm / sci).toFixed(3) : '-'));
+
+      function s1(s3, m, sv, av) {
+        return s3 + sci * Math.pow(Math.max(0, m * s3 / sci + sv), av);
+      }
+      var X0 = 46, X1 = 408, Y0 = 204, Y1 = 14;
+      var x3max = 0.25 * sci;
+      var top = s1(x3max, mi, 1, 0.5);
+      var ys = niceStep(top, 5), ymax = Math.ceil(top / ys) * ys;
+      var xs = niceStep(x3max, 5);
+      function px(v) { return X0 + v / x3max * (X1 - X0); }
+      function py(v) { return Y0 - v / ymax * (Y0 - Y1); }
+      function path(m, sv, av) {
+        var d = '', i, x;
+        for (i = 0; i <= 80; i += 1) {
+          x = x3max * i / 80;
+          d += (i ? 'L' : 'M') + px(x).toFixed(1) + ' ' + py(s1(x, m, sv, av)).toFixed(1);
+        }
+        return d;
+      }
+      var h = '', v;
+      for (v = 0; v <= ymax + ys * 0.01; v += ys) {
+        h += line(X0, py(v), X1, py(v), LN, 'stroke-width="0.6"');
+        h += text(X0 - 5, py(v) + 4, Math.round(v), 'class="mu" text-anchor="end"');
+      }
+      for (v = 0; v <= x3max + xs * 0.01; v += xs) {
+        h += line(px(v), Y0, px(v), Y0 + 4, MU);
+        h += text(px(v), Y0 + 15, Math.round(v), 'class="mu" text-anchor="middle"');
+      }
+      h += line(X0, Y0, X1, Y0, MU) + line(X0, Y0, X0, Y1, MU);
+      h += text((X0 + X1) / 2, 235, '구속응력 Minor principal stress σ3\' (MPa)', 'text-anchor="middle"');
+      h += text(11, (Y0 + Y1) / 2, 'σ1\' (MPa)', 'text-anchor="middle" transform="rotate(-90 11 ' + (Y0 + Y1) / 2 + ')"');
+      h += '<path d="' + path(mi, 1, 0.5) + '" fill="none" stroke-width="1.5" stroke-dasharray="5 4" style="stroke:' + MU + '"/>';
+      h += '<path d="' + path(mb, s, a) + '" fill="none" stroke-width="2.8" style="stroke:' + BL + '"/>';
+      h += '<circle cx="' + px(0) + '" cy="' + py(s1(0, mb, s, a)) + '" r="4.5" stroke-width="1.5" style="fill:' + AC + ';stroke:' + BG + '"/>';
+      h += line(X0 + 10, 20, X0 + 32, 20, BL, 'stroke-width="2.8"') + text(X0 + 37, 24, '암반 Rock mass');
+      h += line(X0 + 10, 35, X0 + 32, 35, MU, 'stroke-width="1.5" stroke-dasharray="5 4"') + text(X0 + 37, 39, '무결암 Intact rock', 'class="mu"');
+      h += '<circle cx="' + (X0 + 21) + '" cy="50" r="4.5" style="fill:' + AC + '"/>' + text(X0 + 37, 54, 'σcm = ' + scm.toFixed(2) + ' MPa (σ3\' = 0)');
+      root.querySelector('[data-svg="hb"]').innerHTML = h;
+    }
+
+    function renderTBM() {
+      var z = num('z'), gs = num('g'), ka = num('ka'), dp = num('dp');
+      var u = 9.81 * z;
+      var sv = (gs - 9.81) * z;
+      var ke = ka * sv;
+      var pf = u + ke + dp;
+      function bar(v) { return (v / 100).toFixed(2) + ' bar'; }
+      out('z', z + ' m');
+      out('g', gs.toFixed(1) + ' kN/m³');
+      out('ka', ka.toFixed(2));
+      out('dp', dp + ' kPa');
+      out('u', u.toFixed(1) + ' kPa');
+      out('uBar', bar(u));
+      out('sv', sv.toFixed(1) + ' kPa');
+      out('svBar', bar(sv));
+      out('ke', ke.toFixed(1) + ' kPa');
+      out('keBar', bar(ke));
+      out('dpk', dp.toFixed(1) + ' kPa');
+      out('dpBar', bar(dp));
+      out('pf', pf.toFixed(1) + ' kPa = ' + bar(pf));
+
+      var X0 = 80, X1 = 408, Y0 = 26, Y1 = 158, PMAX = 700, ZMAX = 40;
+      function px(p) { return X0 + p / PMAX * (X1 - X0); }
+      function py(d) { return Y0 + d / ZMAX * (Y1 - Y0); }
+      function poly(pts, color) {
+        return '<polygon points="' + pts.map(function (q) { return px(q[0]).toFixed(1) + ',' + py(q[1]).toFixed(1); }).join(' ') + '" fill-opacity="0.55" style="fill:' + color + ';stroke:' + color + '"/>';
+      }
+      var h = '', p, d, i;
+      for (p = 0; p <= PMAX; p += 100) {
+        h += line(px(p), Y0, px(p), Y1, LN, 'stroke-width="0.6"');
+        h += text(px(p), Y0 - 5, p, 'class="mu" text-anchor="middle"');
+      }
+      h += text(X0 - 6, Y0 - 5, 'kPa', 'class="mu" text-anchor="end"');
+      for (d = 0; d <= ZMAX; d += 10) {
+        h += text(X0 - 6, py(d) + 4, d + ' m', 'class="mu" text-anchor="end"');
+      }
+      h += poly([[0, 0], [u, z], [0, z]], BL);
+      h += poly([[0, 0], [u + ke, z], [u, z]], TE);
+      h += poly([[0, 0], [dp, 0], [pf, z], [u + ke, z]], AC);
+      h += line(X0, Y0, X1, Y0, FG, 'stroke-width="1.5"') + line(X0, Y0, X0, Y1, MU);
+      h += line(X0, py(z), X1, py(z), FG, 'stroke-dasharray="4 3"');
+      /* TBM face symbol at tunnel axis, arrows push toward the ground */
+      var cy = py(z), r = 13;
+      h += '<rect x="4" y="' + (cy - r) + '" width="17" height="' + 2 * r + '" rx="3" fill-opacity="0.25" style="fill:' + MU + ';stroke:' + FG + '"/>';
+      h += line(21, cy - r - 2, 21, cy + r + 2, FG, 'stroke-width="3"');
+      for (i = -1; i <= 1; i += 1) {
+        h += line(23, cy + i * 8, 33, cy + i * 8, AC, 'stroke-width="2"');
+        h += '<path d="M32 ' + (cy + i * 8 - 3) + 'L38 ' + (cy + i * 8) + 'L32 ' + (cy + i * 8 + 3) + 'Z" style="fill:' + AC + '"/>';
+      }
+      h += text(4, cy + r + 13, 'TBM', 'class="mu"');
+      h += text(X1, Math.min(Y1 - 4, cy - 5), 'z = ' + z + ' m, p = ' + pf.toFixed(1) + ' kPa', 'text-anchor="end" font-weight="700"');
+
+      /* stacked bar of the three components */
+      h += text(X0 - 6, 189, '막장압 p', 'text-anchor="end"');
+      var start = 0;
+      [[u, BL], [ke, TE], [dp, AC]].forEach(function (c) {
+        h += '<rect x="' + px(start).toFixed(1) + '" y="173" width="' + Math.max(0, px(start + c[0]) - px(start)).toFixed(1) + '" height="24" fill-opacity="0.75" style="fill:' + c[1] + ';stroke:' + BG + '"/>';
+        start += c[0];
+      });
+      h += text(px(pf) + 5, 189, bar(pf), 'font-weight="700"');
+      [['수압 u', u, BL, 40], ['유효토압 Ka·σv\'', ke, TE, 160], ['여유압 Δp', dp, AC, 315]].forEach(function (c) {
+        h += '<rect x="' + c[3] + '" y="211" width="11" height="11" style="fill:' + c[2] + '"/>';
+        h += text(c[3] + 15, 220, c[0]);
+        h += text(c[3] + 15, 235, c[1].toFixed(1) + ' kPa', 'font-weight="700"');
+      });
+      root.querySelector('[data-svg="tbm"]').innerHTML = h;
+    }
+
+    var renderers = [renderHB, renderTBM];
+    function select(i, focus) {
+      active = i;
+      tabs.forEach(function (t, k) {
+        var on = k === i;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+        panels[k].hidden = on === false;
+      });
+      foot.textContent = notes[i];
+      renderers[i]();
+      if (focus) tabs[i].focus();
+    }
+    tabs.forEach(function (t, i) {
+      var key = 'adv08sim-' + counter + '-' + i;
+      t.id = key + '-tab';
+      panels[i].id = key + '-panel';
+      t.setAttribute('aria-controls', panels[i].id);
+      panels[i].setAttribute('aria-labelledby', t.id);
+      t.addEventListener('click', function () { select(i, false); });
+      t.addEventListener('keydown', function (e) {
+        var n = tabs.length;
+        var to = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        select(to, true);
+      });
+    });
+    root.querySelectorAll('input[type="range"]').forEach(function (el) {
+      el.addEventListener('input', function () { renderers[active](); });
+    });
+    select(0, false);
+  });
+})();
+</script>
+</div>
+</div>
+</section>
+
+
+<section class="slide">
+  <div class="s-eyebrow rv d1">DESIGN EXAMPLE · Hoek–Brown</div>
+  <h2 class="s-title rv d1">ADV8.1. 무교란 암반의 비선형 강도정수</h2>
+  <div class="ex-card rv d2">
+    <div class="ex-head"><span class="ex-badge">ADV8.1</span><span>실무 설계 계산 (Design Verification)</span></div>
+    <div class="ex-prob">GSI=55, <i>m</i><sub>i</sub>=15, D=0.0이다. 일반화 파괴기준에 필요한 무차원 상수 세 개를 산정한다.</div>
+    <ol class="ex-steps"><li><i>m</i><sub>b</sub>=<i>m</i><sub>i</sub> exp[(GSI−100)/(28−14D)]=15 exp(−45/28)=3.006893이다.</li>
+<li>s=exp[(GSI−100)/(9−3D)]=exp(−5)=0.00673795이다.</li>
+<li>a=0.5+[exp(−GSI/15)−exp(−20/3)]/6=0.504048이다.</li></ol>
+    <div class="ex-ans">검토 결과: <i>m</i><sub>b</sub>=3.00689, s=0.006738, a=0.50405이다.</div>
+    <div class="pitfall">설계심의·실무 주의사항: D=0은 무교란 가정이다. 굴착 손상대의 범위와 발파 품질을 확인하고 손상 영향을 GSI와 D에 중복 반영하지 않는다.</div>
+  </div>
+</section>
+<section class="slide">
+  <div class="s-eyebrow rv d1">DESIGN EXAMPLE · Vlachopoulos–Diederichs</div>
+  <h2 class="s-title rv d1">ADV8.2. 막장 위치의 선행 반경변위</h2>
+  <div class="ex-card rv d2">
+    <div class="ex-head"><span class="ex-badge">ADV8.2</span><span>실무 설계 계산 (Design Verification)</span></div>
+    <div class="ex-prob">원형터널 R=5 m, <i>R</i><sub>p</sub>=10 m, 최종 무지보 반경변위 umax=45 mm이다. 막장 x=0에서 선행변위를 추정한다.</div>
+    <ol class="ex-steps"><li>정규화 소성반경 <i>R</i><sub>p</sub>/R=10/5=2.0이다.</li>
+<li>막장 변위비 u₀/umax=exp(−0.15Rp/R)/3=exp(−0.30)/3=0.246939이다.</li>
+<li>u₀=45×0.246939=11.1123 mm이다.</li></ol>
+    <div class="ex-ans">검토 결과: 막장까지 24.69%가 발현되며 선행 반경변위는 11.11 mm이다.</div>
+    <div class="pitfall">설계심의·실무 주의사항: 막장 뒤에서 지보를 설치한다면 해당 이격거리의 LDP로 ui를 다시 읽는다. 직경 수렴량과 한쪽 반경변위를 구분한다.</div>
+  </div>
+</section>
+<section class="slide">
+  <div class="s-eyebrow rv d1">DESIGN EXAMPLE · EPB/Slurry TBM</div>
+  <h2 class="s-title rv d1">ADV8.3. 축심 기준 정수압과 유효토압</h2>
+  <div class="ex-card rv d2">
+    <div class="ex-head"><span class="ex-badge">ADV8.3</span><span>실무 설계 계산 (Design Verification)</span></div>
+    <div class="ex-prob">축심 심도 z=20 m, 수위는 지표, <i>γ</i><sub>sat</sub>=19.5 kN/m³, <i>K</i><sub>a</sub>=0.33, 여유압 Δp=20 kPa이다. 물의 단위중량 <i>γ</i><sub>w</sub>=9.81 kN/m³, 정수압, 상재하중 0을 가정해 예비 게이지압을 구한다.</div>
+    <ol class="ex-steps"><li>축심 수압 u=<i>γ</i><sub>w</sub> z=196.2 kPa, 총 연직응력 σv=<i>γ</i><sub>sat</sub> z=390.0 kPa이다.</li>
+<li>유효연직응력 σv′=390.0−196.2=193.8 kPa, Kaσv′=63.954 kPa이다.</li>
+<li>pf=u+Kaσv′+Δp=196.2+63.954+20=280.154 kPa이다.</li></ol>
+    <div class="ex-ans">검토 결과: 축심 예비 지지압 280.15 kPa이다. 실제 설정 전 천단과 하단의 압력 분포 및 상·하한을 검토한다.</div>
+    <div class="pitfall">설계심의·실무 주의사항: 전응력에 Ka를 곱한 뒤 수압 전부를 더하면 수압 일부가 중복된다. 이 단순식에는 3차원 아칭과 침투력이 빠져 있다.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="s-eyebrow">ADVANCED BILINGUAL GLOSSARY · 실무 핵심 용어 한·영 대조표</div>
+  <h2 class="s-title">Adv.08 핵심 용어 한·영 대조표</h2>
+  <div class="card" style="overflow-x:auto;">
+    <table class="gtbl">
+      <thead><tr><th>한글 용어</th><th>영문 용어 (English)</th><th style="text-align:center;">기호</th><th>실무 공학 정의</th></tr></thead>
+      <tbody><tr><td><strong>지질강도지수</strong></td><td>Geological strength index</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'>GSI</td><td>암반 구조와 불연속면 표면 상태로 암반의 강도 저하를 평가하는 지수이다.</td></tr>
+<tr><td><strong>교란계수</strong></td><td>Disturbance factor</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'>D</td><td>발파 손상과 응력 이완에 따른 암반 물성 저하를 반영한다.</td></tr>
+<tr><td><strong>무결암 상수</strong></td><td>Intact rock constant</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'><i>m</i><sub>i</sub></td><td>무결암 삼축시험에서 구속압에 따른 파괴강도 변화를 나타낸다.</td></tr>
+<tr><td><strong>암반 상수</strong></td><td>Rock mass constant</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'><i>m</i><sub>b</sub></td><td>mi에 암반 상태와 교란 영향을 반영한 구속압 민감도 계수이다.</td></tr>
+<tr><td><strong>암반 강도계수</strong></td><td>Rock mass strength parameter</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'>s</td><td>무구속 상태의 암반강도비를 지수 a와 함께 결정한다.</td></tr>
+<tr><td><strong>파괴포락선 지수</strong></td><td>Failure envelope exponent</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'>a</td><td>비선형 Hoek–Brown 포락선의 곡률에 관여한다.</td></tr>
+<tr><td><strong>지반반응곡선</strong></td><td>Ground reaction curve</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'>GRC</td><td>굴착면 내압 감소에 따른 터널 벽의 반경변위를 표시한다.</td></tr>
+<tr><td><strong>지보특성곡선</strong></td><td>Support characteristic curve</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'>SCC</td><td>설치 이후 추가 변위에 따른 지보 반력과 한계를 나타낸다.</td></tr>
+<tr><td><strong>종방향 변위곡선</strong></td><td>Longitudinal displacement profile</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'>LDP</td><td>막장 상대 위치에 따른 반경변위 발현율을 나타낸다.</td></tr>
+<tr><td><strong>소성반경</strong></td><td>Plastic radius</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'><i>R</i><sub>p</sub></td><td>터널 중심에서 소성영역 외곽까지의 거리이다.</td></tr>
+<tr><td><strong>강관다단 그라우팅</strong></td><td>Multi-stage steel pipe grouting</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'>Loverlap</td><td>굴착 전 강관과 주입재로 천단을 보강하며 시공 구간 간 중첩을 확보한다.</td></tr>
+<tr><td><strong>막장 지지압</strong></td><td>Face support pressure</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'>pf</td><td>토압식 또는 이수식 장비가 막장 안정과 지하수 유입 제어를 위해 유지하는 압력이다.</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="s-eyebrow">PE CBT &amp; PYTHON DESIGN VERIFICATION</div>
+  <h2 class="s-title">실무 심화 점검 (CBT) &amp; Python 설계검산</h2>
+  <div class="cbt-grid" style="margin-bottom:14px;">
+    <div class="cbt-card">
+      <span class="cbt-src">문제 1 · 실무·기술사 심화 점검</span>
+      <div class="cbt-q">Hoek–Brown 식에서 σ₃′=0일 때 암반 일축압축강도는?</div>
+      <div class="cbt-opts"><button class="cbt-opt" onclick="checkCbt(this, 0, 0, 1)"><i>m</i><sub>i</sub><i>σ</i><sub>ci</sub></button><button class="cbt-opt" onclick="checkCbt(this, 0, 1, 1)"><i>σ</i><sub>ci</sub> s^a</button><button class="cbt-opt" onclick="checkCbt(this, 0, 2, 1)"><i>σ</i><sub>ci</sub> <i>m</i><sub>b</sub></button><button class="cbt-opt" onclick="checkCbt(this, 0, 3, 1)"><i>σ</i><sub>ci</sub>/a</button></div>
+      <div class="cbt-exp" id="cbtExp0"><strong>해설:</strong> 구속압 항이 사라지므로 s의 a승이 무결암 대비 강도비이다.</div>
+    </div>
+    <div class="cbt-card">
+      <span class="cbt-src">문제 2 · 실무·기술사 심화 점검</span>
+      <div class="cbt-q">설치 시 초기 반력이 없는 지보의 SCC가 시작되는 위치는?</div>
+      <div class="cbt-opts"><button class="cbt-opt" onclick="checkCbt(this, 1, 0, 2)">최종 무지보 변위</button><button class="cbt-opt" onclick="checkCbt(this, 1, 1, 2)">항상 원점</button><button class="cbt-opt" onclick="checkCbt(this, 1, 2, 2)">설치 시 누적변위 ui</button><button class="cbt-opt" onclick="checkCbt(this, 1, 3, 2)">소성반경</button></div>
+      <div class="cbt-exp" id="cbtExp1"><strong>해설:</strong> 지보는 설치 이후 발생하는 추가 변위에 저항한다.</div>
+    </div>
+    <div class="cbt-card">
+      <span class="cbt-src">문제 3 · 실무·기술사 심화 점검</span>
+      <div class="cbt-q">강관다단 보강 구간의 연결부에서 침하가 집중될 때 우선 확인할 사항은?</div>
+      <div class="cbt-opts"><button class="cbt-opt" onclick="checkCbt(this, 2, 0, 0)">실측 천공 궤적과 중첩장 및 주입 기록</button><button class="cbt-opt" onclick="checkCbt(this, 2, 1, 0)">터널 총연장</button><button class="cbt-opt" onclick="checkCbt(this, 2, 2, 0)">준공 후 교통량</button><button class="cbt-opt" onclick="checkCbt(this, 2, 3, 0)">라이닝 색상</button></div>
+      <div class="cbt-exp" id="cbtExp2"><strong>해설:</strong> 천공 편차와 주입 누락은 설계상 중첩부에 실제 무보강 구간을 만들 수 있다.</div>
+    </div>
+    <div class="cbt-card">
+      <span class="cbt-src">문제 4 · 실무·기술사 심화 점검</span>
+      <div class="cbt-q">정지한 균질 이수에서 압력계가 축심보다 h만큼 아래에 있다. 축심압 환산식은?</div>
+      <div class="cbt-opts"><button class="cbt-opt" onclick="checkCbt(this, 3, 0, 3)">계기압+γ이수h</button><button class="cbt-opt" onclick="checkCbt(this, 3, 1, 3)">계기압 그대로</button><button class="cbt-opt" onclick="checkCbt(this, 3, 2, 3)">계기압−γwh로 항상 고정</button><button class="cbt-opt" onclick="checkCbt(this, 3, 3, 3)">계기압−γ이수h</button></div>
+      <div class="cbt-exp" id="cbtExp3"><strong>해설:</strong> 정수 상태에서 깊은 지점의 압력이 이수 단위중량과 높이차의 곱만큼 크다.</div>
+    </div></div>
+  <div class="card">
+    <div class="c-head">Python 실무 설계검산: 암반 상수·선행변위·축심 지지압</div>
+    <pre class="code-box">import math as m
+G, mi, D = 55,15,0.0
+mb = mi*m.exp((G-100)/(28-14*D))
+s = m.exp((G-100)/(9-3*D))
+a = 0.5+(m.exp(-G/15)-m.exp(-20/3))/6
+assert [round(x,6) for x in (mb,s,a)] == [3.006893,0.006738,0.504048]
+ratio = m.exp(-0.15*10/5)/3
+u0 = 45*ratio
+assert round(ratio,6)==0.246939 and round(u0,4)==11.1123
+water = 9.81*20
+effective = 19.5*20-water
+pf = water+0.33*effective+20
+assert m.isclose(effective,193.8) and m.isclose(pf,280.154)
+print(mb,s,a,ratio,u0,pf)
+</pre>
+  </div>
+</section>
+
+</main>
+<div class="zoom-modal" id="zoomModal" onclick="this.classList.remove('open')">
+  <img id="zoomImg" src="" alt="확대 도해"><p id="zoomCap"></p>
+</div>
+<footer class="hud-bot">
+  <button class="hud-btn" onclick="prevSlide()">이전 (←)</button>
+  <span style="font-size:12.5px;color:var(--fg-muted);font-weight:700;">키보드 ←/→ 또는 화면 스와이프 · 도해 클릭 시 확대</span>
+  <button class="hud-btn" onclick="nextSlide()">다음 (→)</button>
+</footer>
+<script>
+const slides = Array.from(document.querySelectorAll('.slide'));
+let cur = 0;
+function updateHUD() {
+  slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+  document.getElementById('slideCounter').textContent = `${cur + 1} / ${slides.length}`;
+  document.getElementById('progFill').style.width = `${((cur + 1) / slides.length) * 100}%`;
+}
+function goSlide(n) { cur = Math.max(0, Math.min(slides.length - 1, n)); updateHUD(); }
+function nextSlide() { goSlide(cur + 1); }
+function prevSlide() { goSlide(cur - 1); }
+function toggleTheme() { const h = document.documentElement; h.setAttribute('data-theme', h.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); }
+function openZoom(fig) {
+  const img = fig.querySelector('img'); const cap = fig.querySelector('figcaption');
+  document.getElementById('zoomImg').src = img.src;
+  document.getElementById('zoomCap').textContent = cap ? cap.textContent.replace('클릭 확대', '').trim() : '';
+  document.getElementById('zoomModal').classList.add('open');
+}
+function checkCbt(btn, qIdx, chosen, ans) {
+  btn.parentElement.querySelectorAll('.cbt-opt').forEach((b, idx) => {
+    b.classList.remove('ok', 'no');
+    if (idx === ans) b.classList.add('ok'); else if (idx === chosen) b.classList.add('no');
+  });
+  const exp = document.getElementById('cbtExp' + qIdx);
+  if (exp) exp.style.display = 'block';
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') nextSlide();
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') prevSlide();
+  else if (e.key === 'Escape') document.getElementById('zoomModal').classList.remove('open');
+});
+let touchX = null;
+document.addEventListener('touchstart', e => { touchX = e.changedTouches[0].screenX; }, {passive:true});
+document.addEventListener('touchend', e => {
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].screenX - touchX;
+  if (Math.abs(dx) > 60) { dx < 0 ? nextSlide() : prevSlide(); }
+  touchX = null;
+}, {passive:true});
+updateHUD();
+</script>
+</body>
+</html>

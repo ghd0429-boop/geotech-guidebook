@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>지반공학 심화 Adv.04 도심지 대심도 굴착·흙막이 및 어스앵커 인터랙티브</title>
+<style>
+:root {
+  --bg:#060A12; --bg-elev:#0D1524; --bg-card:rgba(15,23,42,0.92);
+  --fg:#F8FAFC; --fg-muted:#94A3B8; --line:rgba(255,255,255,0.15); --line-strong:rgba(255,255,255,0.30);
+  --accent:#F97316; --blue:#38BDF8; --teal:#2DD4BF; --red:#F87171; --green:#4ADE80; --gold:#FDE047;
+  --font-sans:"Pretendard","맑은 고딕","Malgun Gothic",-apple-system,sans-serif;
+  --font-math:"Cambria Math","STIX Two Math","Times New Roman",Georgia,serif;
+}
+html[data-theme="light"] {
+  --bg:#F4F7FB; --bg-elev:#FFFFFF; --bg-card:rgba(255,255,255,0.97);
+  --fg:#0F172A; --fg-muted:#475569; --line:rgba(15,23,42,0.14); --line-strong:rgba(15,23,42,0.30);
+  --accent:#EA580C; --blue:#1D4ED8; --teal:#0F766E; --red:#DC2626; --green:#15803D; --gold:#B45309;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--font-sans);}
+.hud-top{position:fixed;top:0;left:0;right:0;height:54px;z-index:60;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid var(--line);background:rgba(6,10,18,0.94);backdrop-filter:blur(12px);}
+html[data-theme="light"] .hud-top{background:rgba(255,255,255,0.95);}
+.hud-brand{font-size:15px;font-weight:900;display:flex;align-items:center;gap:10px;}
+.hud-brand .tag{background:var(--accent);color:#fff;padding:3px 10px;border-radius:999px;font-size:12px;}
+.hud-controls{display:flex;align-items:center;gap:8px;}
+.hud-btn{background:transparent;color:var(--fg);border:1px solid var(--line-strong);padding:6px 13px;font-size:13px;font-weight:700;cursor:pointer;border-radius:999px;font-family:inherit;text-decoration:none;}
+.hud-btn:hover{background:var(--accent);border-color:var(--accent);color:#fff;}
+.hud-counter{font-size:13.5px;font-weight:900;color:var(--blue);margin-right:4px;}
+.progress-rail{position:fixed;top:54px;left:0;right:0;height:3px;z-index:61;background:var(--line);}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--accent));transition:width .35s ease;}
+.deck{position:fixed;inset:57px 0 48px 0;overflow:hidden;}
+.slide{position:absolute;inset:0;padding:20px 34px 24px;display:flex;flex-direction:column;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(14px);transition:opacity .4s ease,transform .4s ease,visibility 0s linear .4s;overflow-y:auto;}
+.slide.active{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0);transition:opacity .4s ease,transform .4s ease,visibility 0s;}
+.s-eyebrow{font-size:12px;font-weight:900;letter-spacing:.12em;color:var(--gold);margin-bottom:4px;}
+.s-title{font-size:clamp(22px,2.5vw,31px);font-weight:900;margin-bottom:14px;}
+.hero-slide{padding:0;justify-content:center;align-items:center;}
+.hero-bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(0.42);}
+.hero-overlay{position:absolute;inset:0;background:radial-gradient(circle at 30% 40%, rgba(11,25,54,0.35), rgba(6,10,18,0.92));}
+.hero-content{position:relative;z-index:2;max-width:960px;padding:30px;text-align:center;color:#F8FAFC;}
+.hero-title{font-size:clamp(32px,4.5vw,54px);font-weight:900;line-height:1.15;margin:10px 0 12px;}
+.hero-title span{color:var(--gold);}
+.hero-sub{font-size:clamp(15px,1.9vw,21px);color:#E2E8F0;font-weight:700;margin-bottom:20px;}
+.hero-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:24px;}
+.hero-pills span{background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.28);padding:6px 14px;border-radius:999px;font-size:13px;font-weight:800;}
+.hero-cta{display:flex;justify-content:center;gap:12px;margin-bottom:16px;flex-wrap:wrap;}
+.start-btn{background:linear-gradient(135deg,#F97316,#EA580C);color:#fff;border:none;padding:13px 34px;border-radius:999px;font-size:17px;font-weight:900;cursor:pointer;font-family:inherit;}
+.sec-btn{background:rgba(255,255,255,0.15);color:#fff;border:1px solid rgba(255,255,255,0.32);padding:13px 24px;border-radius:999px;font-size:15px;font-weight:800;text-decoration:none;}
+.hero-meta{font-size:13.5px;color:#CBD5E1;font-weight:700;}
+.grid-2-wide{display:grid;grid-template-columns:1.05fr 0.95fr;gap:18px;align-items:start;}
+.card{background:var(--bg-card);border:1px solid var(--line);border-radius:15px;padding:18px 20px;}
+.c-head{font-size:18px;font-weight:900;color:var(--blue);margin-bottom:8px;}
+.lead-p{font-size:15.5px;line-height:1.7;margin-bottom:12px;}
+.kpi-col{display:flex;flex-direction:column;gap:8px;}
+.kpi-chip{background:rgba(56,189,248,0.13);border-left:4px solid var(--blue);padding:9px 13px;border-radius:9px;font-size:14.8px;font-weight:800;}
+.bullet-list{padding-left:20px;display:flex;flex-direction:column;gap:9px;font-size:15.2px;line-height:1.65;}
+.fig-box{background:#FFFFFF;border-radius:14px;padding:10px;text-align:center;border:2px solid var(--line);cursor:zoom-in;}
+.fig-box img{max-width:100%;max-height:290px;width:auto;height:auto;object-fit:contain;display:block;margin:0 auto;}
+.fig-box figcaption{margin-top:7px;font-size:13px;font-weight:900;color:#0F172A;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;}
+.zoom-hint{background:#E0F2FE;color:#0369A1;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;}
+.zoom-modal{position:fixed;inset:0;z-index:200;background:rgba(2,6,23,0.92);display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;cursor:zoom-out;}
+.zoom-modal.open{display:flex;}
+.zoom-modal img{max-width:94vw;max-height:82vh;background:#fff;padding:14px;border-radius:16px;object-fit:contain;}
+.zoom-modal p{color:#F8FAFC;font-size:16px;font-weight:800;margin-top:12px;}
+.ex-card{background:var(--bg-card);border:1px solid var(--line);border-radius:15px;padding:20px;}
+.ex-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:14px;font-weight:900;color:var(--teal);}
+.ex-badge{background:var(--accent);color:#fff;padding:3px 11px;border-radius:999px;font-size:13px;}
+.ex-prob{font-size:15.5px;line-height:1.66;background:rgba(56,189,248,0.12);padding:12px 15px;border-radius:11px;margin-bottom:12px;}
+.ex-steps{list-style:none;padding-left:0;display:flex;flex-direction:column;gap:8px;font-size:15.5px;line-height:1.66;margin-bottom:12px;}
+.ex-ans{background:rgba(74,222,128,0.16);border:2px solid rgba(74,222,128,0.5);padding:10px 14px;border-radius:11px;font-size:16px;font-weight:900;margin-bottom:9px;}
+.pitfall{background:rgba(248,113,113,0.14);border:1.5px solid rgba(248,113,113,0.45);padding:9px 13px;border-radius:11px;font-size:14.5px;color:var(--red);font-weight:800;}
+.cbt-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.cbt-card{background:var(--bg-card);border:1px solid var(--line);border-radius:14px;padding:16px;}
+.cbt-src{display:inline-block;background:rgba(249,115,22,0.18);color:var(--accent);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:900;margin-bottom:8px;}
+.cbt-q{font-size:15px;font-weight:800;line-height:1.55;margin-bottom:10px;}
+.cbt-opts{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.cbt-opt{background:rgba(255,255,255,0.06);color:var(--fg);border:1.5px solid var(--line-strong);border-radius:10px;padding:9px 11px;font-size:13.5px;font-weight:800;cursor:pointer;text-align:left;font-family:inherit;}
+.cbt-opt.ok{background:rgba(74,222,128,0.24);border-color:var(--green);}
+.cbt-opt.no{background:rgba(248,113,113,0.24);border-color:var(--red);}
+.cbt-exp{display:none;margin-top:9px;padding:9px 11px;border-radius:9px;background:rgba(56,189,248,0.14);font-size:13.5px;line-height:1.55;}
+.gtbl{width:100%;border-collapse:collapse;font-size:13.5px;}
+.gtbl th{background:rgba(56,189,248,0.2);color:var(--fg);padding:8px 10px;text-align:left;border-bottom:2px solid var(--blue);}
+.gtbl td{padding:7px 10px;border-bottom:1px solid var(--line);}
+.code-box{background:#020617;color:#E2E8F0;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13px;line-height:1.55;overflow-x:auto;max-height:420px;font-family:Consolas,"D2Coding",monospace;}
+.hud-bot{position:fixed;bottom:0;left:0;right:0;height:48px;z-index:60;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-top:1px solid var(--line);background:rgba(6,10,18,0.94);}
+html[data-theme="light"] .hud-bot{background:rgba(255,255,255,0.95);}
+@media(max-width:920px){
+  .grid-2-wide,.cbt-grid,.cbt-opts{grid-template-columns:1fr;}
+  .slide{padding:14px 14px 28px;} .hud-top{padding:0 10px;height:48px;}
+  .hud-brand{font-size:12px;} .hud-brand span:last-child{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .hud-btn{padding:5px 9px;font-size:11.5px;} .deck{inset:51px 0 44px 0;} .hud-bot{height:44px;padding:0 10px;}
+}
+</style>
+</head>
+<body>
+<header class="hud-top">
+  <div class="hud-brand"><span class="tag">실무심화 Adv.04</span><span>도심지 대심도 굴착·흙막이 및 어스앵커 (Deep Excavation, Retaining Walls & Ground Anchors)</span></div>
+  <div class="hud-controls">
+    <span class="hud-counter" id="slideCounter">1 / 9</span>
+    <a class="hud-btn" href="지반공학_심화_Adv04_대심도굴착_어스앵커_강의노트.pdf" target="_blank">PDF</a>
+    <button class="hud-btn" onclick="toggleTheme()">테마</button>
+    <a class="hud-btn" href="../index.html">포털</a>
+  </div>
+</header>
+<div class="progress-rail"><div class="progress-fill" id="progFill"></div></div>
+<main class="deck" id="deck">
+
+<section class="slide active hero-slide">
+  <div class="hero-bg" style="background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NjAgNDQwIiB3aWR0aD0iOTYwIiBoZWlnaHQ9IjQ0MCI+DQo8ZGVmcz4NCiAgPHN0eWxlPg0KICAgIC50LXRpdGxlIHsgZm9udDogODAwIDE3LjVweCAiUHJldGVuZGFyZCIsIk1hbGd1biBHb3RoaWMiLHNhbnMtc2VyaWY7IGZpbGw6ICMwRjIzNEI7IH0NCiAgICAudC1zdWIgeyBmb250OiA3MDAgMTNweCAiUHJldGVuZGFyZCIsIk1hbGd1biBHb3RoaWMiLHNhbnMtc2VyaWY7IGZpbGw6ICMzMzQxNTU7IH0NCiAgICAudC1sYmwgeyBmb250OiA3MDAgMTMuNXB4ICJDYW1icmlhIE1hdGgiLCJUaW1lcyBOZXcgUm9tYW4iLHNlcmlmOyBmaWxsOiAjMEYxNzJBOyB9DQogICAgLnQtc20geyBmb250OiA2MDAgMTJweCAiUHJldGVuZGFyZCIsIk1hbGd1biBHb3RoaWMiLHNhbnMtc2VyaWY7IGZpbGw6ICM0NzU1Njk7IH0NCiAgICAudC1hY2MgeyBmb250OiA4MDAgMTNweCAiUHJldGVuZGFyZCIsIk1hbGd1biBHb3RoaWMiLHNhbnMtc2VyaWY7IGZpbGw6ICNFQTU4MEM7IH0NCiAgPC9zdHlsZT4NCiAgPG1hcmtlciBpZD0iYXJyIiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjgiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI3IiBtYXJrZXJIZWlnaHQ9IjciIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj4NCiAgICA8cGF0aCBkPSJNIDAgMSBMIDEwIDUgTCAwIDkgeiIgZmlsbD0iIzBGMjM0QiIvPg0KICA8L21hcmtlcj4NCiAgPG1hcmtlciBpZD0iYXJyLW8iIHZpZXdCb3g9IjAgMCAxMCAxMCIgcmVmWD0iOCIgcmVmWT0iNSIgbWFya2VyV2lkdGg9IjciIG1hcmtlckhlaWdodD0iNyIgb3JpZW50PSJhdXRvLXN0YXJ0LXJldmVyc2UiPg0KICAgIDxwYXRoIGQ9Ik0gMCAxIEwgMTAgNSBMIDAgOSB6IiBmaWxsPSIjRUE1ODBDIi8+DQogIDwvbWFya2VyPg0KICA8bWFya2VyIGlkPSJhcnItYiIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSI4IiByZWZZPSI1IiBtYXJrZXJXaWR0aD0iNyIgbWFya2VySGVpZ2h0PSI3IiBvcmllbnQ9ImF1dG8tc3RhcnQtcmV2ZXJzZSI+DQogICAgPHBhdGggZD0iTSAwIDEgTCAxMCA1IEwgMCA5IHoiIGZpbGw9IiMwMjg0QzciLz4NCiAgPC9tYXJrZXI+DQo8L2RlZnM+DQo8cmVjdCB3aWR0aD0iOTYwIiBoZWlnaHQ9IjQ0MCIgZmlsbD0iI0ZGRkZGRiIvPg0KDQo8cmVjdCB3aWR0aD0iOTYwIiBoZWlnaHQ9IjQ0MCIgZmlsbD0iIzBCMTkzNiIvPg0KPCEtLSBTb2lsIHN0cmF0YSAtLT4NCjxyZWN0IHg9IjAiIHk9IjEzMCIgd2lkdGg9Ijk2MCIgaGVpZ2h0PSI2MCIgZmlsbD0iIzkyNDAwRSIgZmlsbC1vcGFjaXR5PSIwLjQyIi8+DQo8cmVjdCB4PSIwIiB5PSIxOTAiIHdpZHRoPSI5NjAiIGhlaWdodD0iOTUiIGZpbGw9IiMxRTNBNUYiIGZpbGwtb3BhY2l0eT0iMC42NSIvPg0KPHJlY3QgeD0iMCIgeT0iMjg1IiB3aWR0aD0iOTYwIiBoZWlnaHQ9IjE1NSIgZmlsbD0iIzFFMjkzQiIvPg0KPGxpbmUgeDE9IjAiIHkxPSIxODUiIHgyPSI5NjAiIHkyPSIxODUiIHN0cm9rZT0iIzM4QkRGOCIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtZGFzaGFycmF5PSIxMCA2Ii8+DQo8IS0tIERlZXAgQnJhY2VkIEV4Y2F2YXRpb24gLS0+DQo8cmVjdCB4PSI3MCIgeT0iMTMwIiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjEzNSIgZmlsbD0iIzBGMTcyQSIgc3Ryb2tlPSIjRjhGQUZDIiBzdHJva2Utd2lkdGg9IjIiLz4NCjxyZWN0IHg9IjY0IiB5PSIxMzAiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxOTAiIGZpbGw9IiNFQTU4MEMiLz4NCjxyZWN0IHg9IjMwNiIgeT0iMTMwIiB3aWR0aD0iMTAiIGhlaWdodD0iMTkwIiBmaWxsPSIjRUE1ODBDIi8+DQo8bGluZSB4MT0iNzQiIHkxPSIxNjgiIHgyPSIzMDYiIHkyPSIxNjgiIHN0cm9rZT0iIzM4QkRGOCIgc3Ryb2tlLXdpZHRoPSI0Ii8+DQo8bGluZSB4MT0iNzQiIHkxPSIyMTUiIHgyPSIzMDYiIHkyPSIyMTUiIHN0cm9rZT0iIzM4QkRGOCIgc3Ryb2tlLXdpZHRoPSI0Ii8+DQo8IS0tIEdyb3VuZCBBbmNob3JzIC0tPg0KPGxpbmUgeDE9IjMxNiIgeTE9IjE4MCIgeDI9IjQwNSIgeTI9IjIyNSIgc3Ryb2tlPSIjRkRCQTc0IiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWRhc2hhcnJheT0iNiAzIi8+DQo8bGluZSB4MT0iMzE2IiB5MT0iMjMwIiB4Mj0iNDA1IiB5Mj0iMjc1IiBzdHJva2U9IiNGREJBNzQiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtZGFzaGFycmF5PSI2IDMiLz4NCjwhLS0gUGlsZWQgUmFmdCBGb3VuZGF0aW9uIC0tPg0KPHJlY3QgeD0iNDYwIiB5PSIxMDIiIHdpZHRoPSIxOTAiIGhlaWdodD0iMjgiIGZpbGw9IiNDQkQ1RTEiIHN0cm9rZT0iIzM4QkRGOCIgc3Ryb2tlLXdpZHRoPSIyIi8+DQo8cmVjdCB4PSI0ODUiIHk9IjEzMCIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE4NSIgZmlsbD0iIzk0QTNCOCIvPg0KPHJlY3QgeD0iNTQ4IiB5PSIxMzAiIHdpZHRoPSIxNCIgaGVpZ2h0PSIxODUiIGZpbGw9IiM5NEEzQjgiLz4NCjxyZWN0IHg9IjYxMSIgeT0iMTMwIiB3aWR0aD0iMTQiIGhlaWdodD0iMTg1IiBmaWxsPSIjOTRBM0I4Ii8+DQo8IS0tIE5BVE0vVEJNIFR1bm5lbCAtLT4NCjxjaXJjbGUgY3g9IjgwNSIgY3k9IjM0MCIgcj0iNTYiIGZpbGw9IiMwRjE3MkEiIHN0cm9rZT0iI0VBNTgwQyIgc3Ryb2tlLXdpZHRoPSI1Ii8+DQo8Y2lyY2xlIGN4PSI4MDUiIGN5PSIzNDAiIHI9IjY4IiBmaWxsPSJub25lIiBzdHJva2U9IiMzOEJERjgiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWRhc2hhcnJheT0iNiA0Ii8+DQo8IS0tIEdyaWQgb3ZlcmxheSAtLT4NCjxnIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLW9wYWNpdHk9IjAuMDgiIHN0cm9rZS13aWR0aD0iMSI+DQogIDxsaW5lIHgxPSIwIiB5MT0iODAiIHgyPSI5NjAiIHkyPSI4MCIvPjxsaW5lIHgxPSIwIiB5MT0iMjQwIiB4Mj0iOTYwIiB5Mj0iMjQwIi8+PGxpbmUgeDE9IjAiIHkxPSIzNjAiIHgyPSI5NjAiIHkyPSIzNjAiLz4NCiAgPGxpbmUgeDE9IjE2MCIgeTE9IjAiIHgyPSIxNjAiIHkyPSI0NDAiLz48bGluZSB4MT0iMzIwIiB5MT0iMCIgeDI9IjMyMCIgeTI9IjQ0MCIvPjxsaW5lIHgxPSI0ODAiIHkxPSIwIiB4Mj0iNDgwIiB5Mj0iNDQwIi8+DQogIDxsaW5lIHgxPSI2NDAiIHkxPSIwIiB4Mj0iNjQwIiB5Mj0iNDQwIi8+PGxpbmUgeDE9IjgwMCIgeTE9IjAiIHgyPSI4MDAiIHkyPSI0NDAiLz4NCjwvZz4NCg0KPC9zdmc+');"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="s-eyebrow">AJOU UNIVERSITY · PRACTITIONER &amp; PE ADVANCED EDITION</div>
+    <h1 class="hero-title">지반공학 심화 Adv.04<br><span>도심지 대심도 굴착·흙막이 및 어스앵커</span></h1>
+    <div class="hero-sub">Deep Excavation, Retaining Walls & Ground Anchors · 탄소성보법 · 근입심도·히빙·피압수 융기 · Peck/Clough 지표침하 예측 · 어스앵커 정착장 및 인발시험</div>
+    <div class="hero-pills"><span>탄소성보법</span><span>피압수 융기 (Uplift)</span><span>어스앵커 정착장</span><span>Clough-O&#x27;Rourke 침하</span><span>지하안전평가</span></div>
+    <div class="hero-cta">
+      <button class="start-btn" onclick="goSlide(1)">심화 강의 시작</button>
+      <a class="sec-btn" href="지반공학_심화_Adv04_대심도굴착_어스앵커_강의노트.pdf" target="_blank">심화 강의노트 PDF</a>
+    </div>
+    <div class="hero-meta">아주대학교 건설시스템공학과 · 홍순호 특임교수 · KDS 실무·기술사 심화</div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="s-eyebrow">PE &amp; DESIGN REVIEW CHECKPOINTS · 핵심 설계심의 포인트</div>
+  <h2 class="s-title">도심지 대심도 굴착·흙막이 및 어스앵커 실무 핵심 도해 및 심의 체크포인트</h2>
+  <div class="grid-2-wide">
+    <div class="card">
+      <div class="c-head">실무·기술사 핵심 체크포인트</div>
+      <ul class="bullet-list"><li>[설계심의 포인트] 탄소성보법에서 굴착·버팀 설치·선행하중·해체 순서를 재현한다. 근입부 수동저항 동원 변위와 최대 휨모멘트 발생 단계가 일치하는지 검토한다.</li>
+<li>[설계심의 포인트] 점토의 비배수 히빙, 피압층 양압력, 모래의 보일링과 입자유실을 각각 검토한다. 정전 시 회복수두를 반영해 예비 전원과 작업중지 수위를 정한다.</li>
+<li>[설계심의 포인트] 앵커 정착부가 예상 활동면 밖에 있는지 확인한다. 시험앵커 인발곡선과 생산앵커 확인시험에서 잔류변위·크리프·탄성신장량을 대조한 뒤 정착하중을 결정한다.</li>
+<li>[설계심의 포인트] 인접 터널은 KDS 27 10 05 §4.3.1(3)~(5)의 조사·불확실성 대응 원칙을 참고한다. 라이닝 변형과 궤도 계측의 단계별 대응을 관리주체와 정한다.</li></ul>
+    </div>
+    <figure class="fig-box" onclick="openZoom(this)">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NjAgNDQwIiB3aWR0aD0iOTYwIiBoZWlnaHQ9IjQ0MCI+DQo8ZGVmcz4NCiAgPHN0eWxlPg0KICAgIC50LXRpdGxlIHsgZm9udDogODAwIDE3LjVweCAiUHJldGVuZGFyZCIsIk1hbGd1biBHb3RoaWMiLHNhbnMtc2VyaWY7IGZpbGw6ICMwRjIzNEI7IH0NCiAgICAudC1zdWIgeyBmb250OiA3MDAgMTNweCAiUHJldGVuZGFyZCIsIk1hbGd1biBHb3RoaWMiLHNhbnMtc2VyaWY7IGZpbGw6ICMzMzQxNTU7IH0NCiAgICAudC1sYmwgeyBmb250OiA3MDAgMTMuNXB4ICJDYW1icmlhIE1hdGgiLCJUaW1lcyBOZXcgUm9tYW4iLHNlcmlmOyBmaWxsOiAjMEYxNzJBOyB9DQogICAgLnQtc20geyBmb250OiA2MDAgMTJweCAiUHJldGVuZGFyZCIsIk1hbGd1biBHb3RoaWMiLHNhbnMtc2VyaWY7IGZpbGw6ICM0NzU1Njk7IH0NCiAgICAudC1hY2MgeyBmb250OiA4MDAgMTNweCAiUHJldGVuZGFyZCIsIk1hbGd1biBHb3RoaWMiLHNhbnMtc2VyaWY7IGZpbGw6ICNFQTU4MEM7IH0NCiAgPC9zdHlsZT4NCiAgPG1hcmtlciBpZD0iYXJyIiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjgiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI3IiBtYXJrZXJIZWlnaHQ9IjciIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj4NCiAgICA8cGF0aCBkPSJNIDAgMSBMIDEwIDUgTCAwIDkgeiIgZmlsbD0iIzBGMjM0QiIvPg0KICA8L21hcmtlcj4NCiAgPG1hcmtlciBpZD0iYXJyLW8iIHZpZXdCb3g9IjAgMCAxMCAxMCIgcmVmWD0iOCIgcmVmWT0iNSIgbWFya2VyV2lkdGg9IjciIG1hcmtlckhlaWdodD0iNyIgb3JpZW50PSJhdXRvLXN0YXJ0LXJldmVyc2UiPg0KICAgIDxwYXRoIGQ9Ik0gMCAxIEwgMTAgNSBMIDAgOSB6IiBmaWxsPSIjRUE1ODBDIi8+DQogIDwvbWFya2VyPg0KICA8bWFya2VyIGlkPSJhcnItYiIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSI4IiByZWZZPSI1IiBtYXJrZXJXaWR0aD0iNyIgbWFya2VySGVpZ2h0PSI3IiBvcmllbnQ9ImF1dG8tc3RhcnQtcmV2ZXJzZSI+DQogICAgPHBhdGggZD0iTSAwIDEgTCAxMCA1IEwgMCA5IHoiIGZpbGw9IiMwMjg0QzciLz4NCiAgPC9tYXJrZXI+DQo8L2RlZnM+DQo8cmVjdCB3aWR0aD0iOTYwIiBoZWlnaHQ9IjQ0MCIgZmlsbD0iI0ZGRkZGRiIvPg0KDQo8dGV4dCB4PSI0ODAiIHk9IjMyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBjbGFzcz0idC10aXRsZSI+RGVlcCBFeGNhdmF0aW9uOiBTZXR0bGVtZW50IFByb2ZpbGUsIFVwbGlmdCAmYW1wOyBHcm91bmQgQW5jaG9yICjrjIDsi6zrj4Qg6rW07LCpIOyLrO2ZlCk8L3RleHQ+DQo8IS0tIEV4Y2F2YXRpb24gY3Jvc3Mgc2VjdGlvbiAtLT4NCjxyZWN0IHg9IjQyIiB5PSIxMjgiIHdpZHRoPSIyMzAiIGhlaWdodD0iMTkwIiBmaWxsPSIjRkRFNjhBIiBmaWxsLW9wYWNpdHk9IjAuMzgiIHN0cm9rZT0iIzkyNDAwRSIvPg0KPHJlY3QgeD0iNDIiIHk9IjMxOCIgd2lkdGg9IjU0MCIgaGVpZ2h0PSI2MiIgZmlsbD0iI0JBRTZGRCIgZmlsbC1vcGFjaXR5PSIwLjU1IiBzdHJva2U9IiMwMjg0QzciLz4NCjx0ZXh0IHg9IjMxMiIgeT0iMzU0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBjbGFzcz0idC1sYmwiPu2UvOyVlSDrjIDsiJjsuLUgKENvbmZpbmVkIFNhbmQgQXF1aWZlciwg7ZS87JWV7IiY65GQIGh3KTwvdGV4dD4NCjxyZWN0IHg9IjI3MiIgeT0iMjQ2IiB3aWR0aD0iMzEwIiBoZWlnaHQ9IjcyIiBmaWxsPSIjRDk3NzA2IiBmaWxsLW9wYWNpdHk9IjAuMjgiIHN0cm9rZT0iIzkyNDAwRSIvPg0KPHRleHQgeD0iNDI2IiB5PSIyODYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGNsYXNzPSJ0LXN1YiI+7LCo7IiYIOygkO2GoOy4tSAo65GQ6ruYIEQpPC90ZXh0Pg0KPHJlY3QgeD0iMjY2IiB5PSIxMjgiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxNzAiIGZpbGw9IiMwRjIzNEIiLz4NCjwhLS0gU2V0dGxlbWVudCB0cm91Z2ggLS0+DQo8cGF0aCBkPSJNIDQ4IDEyOCBRIDE2NSAxMzAgMjI1IDE0OCBRIDI1NSAxNTYgMjY2IDE0NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjREMyNjI2IiBzdHJva2Utd2lkdGg9IjMiLz4NCjx0ZXh0IHg9IjE1NSIgeT0iMTE0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBjbGFzcz0idC1hY2MiPuyngO2RnOy5qO2VmCDtirjroZztlIQgKM60dixtYXggwrcg7JiB7Zal67KU7JyEIDJIKTwvdGV4dD4NCjwhLS0gQW5jaG9ycyAtLT4NCjxsaW5lIHgxPSIyNjYiIHkxPSIxNjgiIHgyPSIxMTIiIHkyPSIyMzIiIHN0cm9rZT0iIzBGMjM0QiIgc3Ryb2tlLXdpZHRoPSIyLjUiLz4NCjxsaW5lIHgxPSIxNTYiIHkxPSIyMTQiIHgyPSIxMTIiIHkyPSIyMzIiIHN0cm9rZT0iI0VBNTgwQyIgc3Ryb2tlLXdpZHRoPSI4Ii8+DQo8dGV4dCB4PSIxMTIiIHk9IjI1NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgY2xhc3M9InQtYWNjIj7soJXssKnsnqUgTGI8L3RleHQ+DQo8dGV4dCB4PSIyMDgiIHk9IjE4MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgY2xhc3M9InQtc20iPuyekOycoOyepSBMZjwvdGV4dD4NCjwhLS0gVXBsaWZ0IGFycm93cyAtLT4NCjxsaW5lIHgxPSIzNzAiIHkxPSIzMzYiIHgyPSIzNzAiIHkyPSIzMDIiIHN0cm9rZT0iIzAyODRDNyIgc3Ryb2tlLXdpZHRoPSIzIiBtYXJrZXItZW5kPSJ1cmwoI2Fyci1iKSIvPg0KPGxpbmUgeDE9IjQ4MCIgeTE9IjMzNiIgeDI9IjQ4MCIgeTI9IjMwMiIgc3Ryb2tlPSIjMDI4NEM3IiBzdHJva2Utd2lkdGg9IjMiIG1hcmtlci1lbmQ9InVybCgjYXJyLWIpIi8+DQo8IS0tIFJpZ2h0IGNyaXRlcmlhIGJveCAtLT4NCjxyZWN0IHg9IjYwNiIgeT0iNzAiIHdpZHRoPSIzMjQiIGhlaWdodD0iMzEwIiByeD0iMTIiIGZpbGw9IiNGOEZBRkMiIHN0cm9rZT0iIzBGMjM0QiIgc3Ryb2tlLXdpZHRoPSIyIi8+DQo8dGV4dCB4PSI3NjgiIHk9IjEwMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgY2xhc3M9InQtdGl0bGUiIGZvbnQtc2l6ZT0iMTUuNSI+64yA7Ius64+EIOq1tOywqSAz64yAIOyLpOustCDqsoDthqA8L3RleHQ+DQo8bGluZSB4MT0iNjI4IiB5MT0iMTE4IiB4Mj0iOTA4IiB5Mj0iMTE4IiBzdHJva2U9IiNDQkQ1RTEiLz4NCjx0ZXh0IHg9IjYzNCIgeT0iMTUyIiBjbGFzcz0idC1zdWIiPjEuIO2UvOyVleyImCDsnLXquLAgKEh5ZHJhdWxpYyBVcGxpZnQpPC90ZXh0Pg0KPHRleHQgeD0iNjQ4IiB5PSIxNzYiIGNsYXNzPSJ0LWxibCI+RlMgPSDOs3NhdMK3RCAvICjOs3fCt2h3KSDiiaUgMS4yIH4gMS41PC90ZXh0Pg0KPHRleHQgeD0iNjM0IiB5PSIyMTYiIGNsYXNzPSJ0LXN1YiI+Mi4g7Ja07Iqk7JW17LukIOygleywqeyepSAoR3JvdW5kIEFuY2hvcik8L3RleHQ+DQo8dGV4dCB4PSI2NDgiIHk9IjI0MCIgY2xhc3M9InQtbGJsIj5MYiA9IFRkwrdGUyAvICjPgMK3RMK3z4R1KSAgKOyekOycoOyepSDiiaUgNSBtKTwvdGV4dD4NCjx0ZXh0IHg9IjYzNCIgeT0iMjgwIiBjbGFzcz0idC1zdWIiPjMuIOyduOygkeyngOuwmCDsuajtlZggKENsb3VnaC1PJ1JvdXJrZSk8L3RleHQ+DQo8dGV4dCB4PSI2NDgiIHk9IjMwNCIgY2xhc3M9InQtc20iPuyCrOyniO2GoC/ri6jri6jsoJDthqA6IM60aCxtYXgg4omIIDAuMiVIPC90ZXh0Pg0KPHRleHQgeD0iNjQ4IiB5PSIzMjgiIGNsYXNzPSJ0LXNtIj7sl7Dslb3soJDthqAoRlNfaGVhdmUg7KCAKTogzrRoLG1heCDiiaQgMiVIPC90ZXh0Pg0KPHRleHQgeD0iNjM0IiB5PSIzNjIiIGNsYXNzPSJ0LWFjYyI+4oC7IO2DhOyGjOyEseuztOuylShTdW5leC9NSURBUyBHVFMgTlgpIOqygOymnTwvdGV4dD4NCg0KPC9zdmc+" alt="그림 4.1 도심지 대심도 굴착의 피압수 융기·어스앵커 정착장·인접지반 침하 검토">
+      <figcaption>그림 4.1 도심지 대심도 굴착의 피압수 융기·어스앵커 정착장·인접지반 침하 검토 <span class="zoom-hint">클릭 확대</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="s-eyebrow">PROJECT CASE · 실무 프로젝트 연계 사례</div>
+  <h2 class="s-title">도심 철도 인접 환승시설 굴착(가상)</h2>
+  <div class="card">
+    <p class="lead-p">예시 굴착 깊이는 16 m이며 배면 중간 조밀 모래 아래에 점토층이 남는다. 최종 굴착 시 잔류 점토 5 m 아래에서 피압수두 8 m를 가정했다. 검토진은 최종 단 굴착 전에 감압정 시험가동과 정전 시 수두 회복시험을 계획했다. 인접 터널 측에는 벽체 경사계와 지표침하 측선을 같은 단면에 배치했다.</p>
+    <div class="kpi-col"><div class="kpi-chip">굴착 16 m</div>
+<div class="kpi-chip">잔류 점토 5 m</div>
+<div class="kpi-chip">피압수두 8 m</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="s-eyebrow">PRACTITIONER SIMULATOR · CLAUDE CODE LAB</div>
+  <h2 class="s-title">도심지 굴착 피압수 융기·어스앵커 정착장·인접침하 시뮬레이터</h2>
+  <div style="flex:1;min-height:0;"><div class="adv04x">
+<style>
+.adv04x{--c-fg:var(--fg,#1f2937);--c-mu:var(--fg-muted,#6b7280);--c-ln:var(--line,#d1d5db);--c-ac:var(--accent,#d9480f);--c-bl:var(--blue,#2563eb);--c-te:var(--teal,#0d9488);--c-bg:var(--bg-card,#ffffff);
+  container-type:inline-size;box-sizing:border-box;color:var(--c-fg);background:var(--c-bg);border:1px solid var(--c-ln);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.3;font-family:inherit}
+@media (prefers-color-scheme:dark){.adv04x{--c-fg:var(--fg,#e5e7eb);--c-mu:var(--fg-muted,#9ca3af);--c-ln:var(--line,#374151);--c-ac:var(--accent,#ff8a50);--c-bl:var(--blue,#60a5fa);--c-te:var(--teal,#2dd4bf);--c-bg:var(--bg-card,#111827)}}
+[data-theme="light"] .adv04x,.light .adv04x{--c-fg:var(--fg,#1f2937);--c-mu:var(--fg-muted,#6b7280);--c-ln:var(--line,#d1d5db);--c-ac:var(--accent,#d9480f);--c-bl:var(--blue,#2563eb);--c-te:var(--teal,#0d9488);--c-bg:var(--bg-card,#ffffff)}
+[data-theme="dark"] .adv04x,.dark .adv04x{--c-fg:var(--fg,#e5e7eb);--c-mu:var(--fg-muted,#9ca3af);--c-ln:var(--line,#374151);--c-ac:var(--accent,#ff8a50);--c-bl:var(--blue,#60a5fa);--c-te:var(--teal,#2dd4bf);--c-bg:var(--bg-card,#111827)}
+.adv04x *{box-sizing:border-box}
+.adv04x h3{margin:0 0 5px;font-size:13px;color:var(--c-fg)}
+.adv04x .kpis{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:6px;margin-bottom:6px}
+.adv04x .kpi{border:1px solid var(--c-ln);border-radius:6px;padding:3px 7px;min-width:0}
+.adv04x .kpi b{display:block;font-size:17px;line-height:1.25;font-variant-numeric:tabular-nums}
+.adv04x .kpi span{display:block;font-size:10.5px;color:var(--c-mu)}
+.adv04x .badge{display:inline-block;font-size:10.5px;font-weight:700;border:1.5px solid var(--c-te);color:var(--c-te);border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:2px}
+.adv04x .badge.fail{border-color:var(--c-ac);color:var(--c-ac);border-style:dashed}
+.adv04x .main{display:grid;grid-template-columns:215px minmax(0,1fr);gap:10px;align-items:start}
+.adv04x .ctl{display:block;margin-bottom:5px}
+.adv04x .ctl .top{display:flex;justify-content:space-between;gap:4px;font-size:11.5px}
+.adv04x .ctl output{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.adv04x .ctl input{display:block;width:100%;height:16px;margin:0;accent-color:var(--c-ac)}
+.adv04x .ctl .mm{display:flex;justify-content:space-between;font-size:10px;line-height:1.1;color:var(--c-mu)}
+.adv04x svg{display:block;width:100%;height:auto;max-height:290px;border:1px solid var(--c-ln);border-radius:6px}
+.adv04x svg text{font-size:10.5px;fill:var(--c-fg);paint-order:stroke;stroke:var(--c-bg);stroke-width:2.5px;stroke-linejoin:round}
+.adv04x .foot{margin:5px 0 0;font-size:10px;line-height:1.35;color:var(--c-mu)}
+@container (max-width:620px){.adv04x .main{grid-template-columns:minmax(0,1fr)}.adv04x .kpis{grid-template-columns:1fr 1fr}}
+</style>
+
+<h3>도심지 굴착 피압수 융기·어스앵커 정착장·인접침하 시뮬레이터 (Deep Excavation &amp; Anchor Designer)</h3>
+
+<section class="kpis" aria-live="polite">
+  <div class="kpi"><span>융기 안전율 Uplift FS (기준 req. ≥ 1.2)</span><b><i data-o="fs" style="font-style:normal"></i><em class="badge" data-o="badge" style="font-style:normal"></em></b><span data-o="press"></span></div>
+  <div class="kpi"><span>필요 정착장 Bond length Lb</span><b data-o="lb"></b><span data-o="lbnote"></span></div>
+  <div class="kpi"><span>벽체 최대변위 Wall δh,max</span><b data-o="dh"></b><span data-o="ratio"></span></div>
+  <div class="kpi"><span>지표침하 Settlement δv,max</span><b data-o="dv"></b><span data-o="zone"></span></div>
+</section>
+
+<div class="main">
+  <div>
+    <label class="ctl"><span class="top"><span>굴착깊이 Depth H</span><output data-v="H"></output></span><input type="range" data-k="H" min="8" max="24" step="0.5" value="16"><span class="mm"><span>8 m</span><span>24 m</span></span></label>
+    <label class="ctl"><span class="top"><span>차수점토 두께 Clay D</span><output data-v="D"></output></span><input type="range" data-k="D" min="2" max="10" step="0.5" value="5"><span class="mm"><span>2 m</span><span>10 m</span></span></label>
+    <label class="ctl"><span class="top"><span>피압수두 Artesian hw</span><output data-v="hw"></output></span><input type="range" data-k="hw" min="3" max="14" step="0.5" value="8"><span class="mm"><span>3 m</span><span>14 m</span></span></label>
+    <label class="ctl"><span class="top"><span>앵커 설계하중 Load Td</span><output data-v="Td"></output></span><input type="range" data-k="Td" min="200" max="800" step="10" value="450"><span class="mm"><span>200 kN</span><span>800 kN</span></span></label>
+    <label class="ctl"><span class="top"><span>천공직경 Hole dia.</span><output data-v="dia"></output></span><input type="range" data-k="dia" min="0.10" max="0.20" step="0.005" value="0.13"><span class="mm"><span>0.10 m</span><span>0.20 m</span></span></label>
+    <label class="ctl"><span class="top"><span>주면마찰력 Skin friction τu</span><output data-v="tau"></output></span><input type="range" data-k="tau" min="150" max="600" step="10" value="350"><span class="mm"><span>150 kPa</span><span>600 kPa</span></span></label>
+  </div>
+  <svg viewBox="0 0 500 300" role="img" aria-label="굴착 단면도 Excavation cross-section"></svg>
+</div>
+
+<p class="foot">가정 Assumptions: FS = γsat·D / (γw·hw), γsat = 19, γw = 9.81 kN/m³, hw는 점토층 하면 기준 (head above clay base), 벽면마찰·측면저항 무시. Lb = Td×2.5 / (π·D_hole·τu), 안전율 SF = 2.5. δh,max/H: FS ≥ 1.5는 0.20%; 1.0≤FS&lt;1.5는 0.20→0.50% 선형; FS&lt;1.0은 0.50% + 0.5%×(1.0−FS)/0.1, 상한 cap 1.5%. δv,max = 0.75·δh,max, 영향폭 ≈ 2H. Clough &amp; O'Rourke (1990) 취지의 개략검토용 screening estimate이며 설계값 아님 (not a design value). 앵커 2단·15°·주동파괴면 60° 및 침하형상은 개념도 schematic.</p>
+
+<script>
+(function () {
+  var s0 = document.currentScript;
+  var root = (s0 && s0.closest('.adv04x')) || document.querySelector('.adv04x');
+  if (root === null) { return; }
+  var svg = root.querySelector('svg');
+  var GS = 19, GW = 9.81, SF = 2.5;
+  var DEF = { H: 16, D: 5, hw: 8, Td: 450, dia: 0.13, tau: 350 };
+
+  function q(sel) { return root.querySelector(sel); }
+  function set(name, text) { q('[data-o="' + name + '"]').textContent = text; }
+  function read(k) {
+    var v = parseFloat(q('[data-k="' + k + '"]').value);
+    return Number.isFinite(v) && v > 0 ? v : DEF[k];
+  }
+  function n(v) { return Math.round(v * 10) / 10; }
+  function line(x1, y1, x2, y2, color, width, extra) {
+    return '<line x1="' + n(x1) + '" y1="' + n(y1) + '" x2="' + n(x2) + '" y2="' + n(y2) + '" style="stroke:' + color + ';stroke-width:' + width + '" ' + (extra || '') + '/>';
+  }
+  function rect(x, y, w, h, color, op) {
+    return '<rect x="' + n(x) + '" y="' + n(y) + '" width="' + n(Math.max(0, w)) + '" height="' + n(Math.max(0, h)) + '" style="fill:' + color + ';fill-opacity:' + op + '"/>';
+  }
+  function text(x, y, str, anchor, extra) {
+    return '<text x="' + n(x) + '" y="' + n(y) + '" text-anchor="' + (anchor || 'start') + '" ' + (extra || '') + '>' + str + '</text>';
+  }
+  function arrow(x, y1, y2, color) {
+    var d = y2 > y1 ? 1 : -1;
+    return line(x, y1, x, y2 - d * 5, color, 3) + '<path d="M' + n(x) + ' ' + n(y2) + 'l-5 ' + (-d * 7) + 'h10z" style="fill:' + color + '"/>';
+  }
+
+  function calc(p) {
+    var weight = GS * p.D, uplift = GW * p.hw;
+    var fs = weight / uplift;
+    var lb = p.Td * SF / (Math.PI * p.dia * p.tau);
+    var ratio;
+    if (fs >= 1.5) { ratio = 0.20; }
+    else if (fs >= 1.0) { ratio = 0.20 + 0.30 * (1.5 - fs) / 0.5; }
+    else { ratio = Math.min(1.5, 0.50 + 0.5 * (1.0 - fs) / 0.1); }
+    var dh = ratio / 100 * p.H * 1000;
+    return { weight: weight, uplift: uplift, fs: fs, ok: fs >= 1.2, lb: lb, ratio: ratio, dh: dh, dv: 0.75 * dh };
+  }
+
+  function draw(p, r) {
+    var fg = 'var(--c-fg)', mu = 'var(--c-mu)', ac = 'var(--c-ac)', bl = 'var(--c-bl)', te = 'var(--c-te)';
+    var H = p.H, D = p.D, base = H + D;
+    var ang = 15 * Math.PI / 180, tw = Math.tan(30 * Math.PI / 180);
+    var anchors = [0.25, 0.55].map(function (f) {
+      var za = f * H;
+      var cross = (H - za) * tw / (Math.cos(ang) + Math.sin(ang) * tw);
+      var free = Math.max(4.5, cross + Math.max(1.5, 0.15 * H));
+      return { z: za, free: free, total: free + r.lb };
+    });
+    var reachX = 0, reachZ = 0;
+    anchors.forEach(function (a) {
+      reachX = Math.max(reachX, a.total * Math.cos(ang));
+      reachZ = Math.max(reachZ, a.z + a.total * Math.sin(ang));
+    });
+    var zHead = base - p.hw;
+    var zMin = Math.min(-3, zHead - 2);
+    var zMax = Math.max(base + 4, reachZ + 1);
+    var xw = 142, top = 14;
+    var s = Math.min(276 / (zMax - zMin), 348 / (Math.max(2 * H, reachX) + 1));
+    function Y(z) { return top + (z - zMin) * s; }
+    var y0 = Y(0), yH = Y(H), yB = Y(base), toe = H + 0.5 * D;
+    var out = '';
+
+    out += rect(xw, y0, 500 - xw, yH - y0, mu, 0.12);
+    out += rect(0, yH, 500, yB - yH, te, 0.28);
+    out += rect(0, yB, 500, 300 - yB, bl, 0.13);
+    out += line(0, yH, xw, yH, fg, 1.5) + line(0, yB, 500, yB, fg, 1);
+
+    /* settlement trough, peak at 0.5H, zero at 2H */
+    var ampV = Math.min(34, r.dv / 1000 * s * 50);
+    var exV = r.dv > 0 ? ampV / (r.dv / 1000 * s) : 0;
+    var path = 'M' + xw + ' ' + n(y0);
+    for (var i = 0; i <= 30; i++) {
+      var d = 2 * H * i / 30, u = d / H;
+      var val = u <= 0.5 ? 0.5 + 0.5 * Math.sin(Math.PI * u) : 0.5 + 0.5 * Math.cos(Math.PI * (u - 0.5) / 1.5);
+      path += 'L' + n(xw + d * s) + ' ' + n(y0 + val * ampV);
+    }
+    out += '<path d="' + path + 'Z" style="fill:' + ac + ';fill-opacity:.22;stroke:' + ac + ';stroke-width:1.5"/>';
+    out += line(xw, y0, 500, y0, fg, 1.5);
+    var xz = xw + 2 * H * s;
+    out += line(xw, y0 - 7, xz, y0 - 7, mu, 1) + line(xw, y0 - 11, xw, y0 - 3, mu, 1) + line(xz, y0 - 11, xz, y0 - 3, mu, 1);
+    out += text(Math.min(410, (xw + xz) / 2), y0 - 11, '침하 영향폭 Influence 2H = ' + (2 * H).toFixed(0) + ' m', 'middle');
+    out += text(Math.min(400, xw + H * s * 0.5), y0 + ampV + 11, 'δv = ' + r.dv.toFixed(1) + ' mm (×' + exV.toFixed(0) + ')', 'middle');
+
+    /* failure wedge */
+    out += line(xw, yH, xw + H * tw * s, y0, mu, 1.2, 'stroke-dasharray="2 3"');
+
+    anchors.forEach(function (a, idx) {
+      var c = Math.cos(ang) * s, sn = Math.sin(ang) * s;
+      var x1 = xw + a.free * c, y1 = Y(a.z) + a.free * sn;
+      var x2 = xw + a.total * c, y2 = Y(a.z) + a.total * sn;
+      out += line(xw, Y(a.z), x1, y1, fg, 1.2);
+      out += line(x1, y1, x2, y2, ac, 5.5, 'stroke-linecap="round"');
+      out += line(xw - 4, Y(a.z) - 4, xw - 4, Y(a.z) + 4, fg, 3);
+      if (idx === 1) {
+        out += text(Math.max(215, Math.min(430, (x1 + x2) / 2)), y2 + 15, '정착장 Bond Lb = ' + r.lb.toFixed(2) + ' m', 'middle');
+      }
+    });
+
+    /* wall and exaggerated deflection */
+    out += line(xw, y0, xw, Y(toe), fg, 5);
+    var ampH = Math.min(55, r.dh / 1000 * s * 50);
+    var exH = r.dh > 0 ? ampH / (r.dh / 1000 * s) : 0;
+    var wp = '', zp = 0.8 * H;
+    for (var j = 0; j <= 30; j++) {
+      var z = toe * j / 30;
+      var f = z <= zp ? 0.35 + 0.65 * Math.sin(Math.PI / 2 * z / zp) : Math.cos(Math.PI / 2 * (z - zp) / (toe - zp));
+      wp += (j === 0 ? 'M' : 'L') + n(xw - f * ampH) + ' ' + n(Y(z));
+    }
+    out += '<path d="' + wp + '" style="fill:none;stroke:' + ac + ';stroke-width:2;stroke-dasharray:5 3"/>';
+
+    /* H dimension */
+    out += line(12, y0, 12, yH, mu, 1) + line(8, y0, 16, y0, mu, 1) + line(8, yH, 16, yH, mu, 1);
+    out += text(18, y0 + (yH - y0) * 0.3, 'H = ' + H.toFixed(1) + ' m');
+    out += text(18, y0 + (yH - y0) * 0.3 + 13, '굴착 Excav.');
+    out += text(18, y0 + (yH - y0) * 0.62, 'δh = ' + r.dh.toFixed(1) + ' mm');
+    out += text(18, y0 + (yH - y0) * 0.62 + 13, '(×' + exH.toFixed(0) + ')');
+
+    /* standpipe and piezometric head */
+    var yh = Y(zHead);
+    out += rect(38, yh, 6, yB - yh, bl, 0.75);
+    out += line(38, yh - 6, 38, yB, fg, 0.8) + line(44, yh - 6, 44, yB, fg, 0.8);
+    out += line(24, yh, xw, yh, bl, 1.4, 'stroke-dasharray="6 3"');
+    out += '<path d="M41 ' + n(yh) + 'l-5 -7h10z" style="fill:' + bl + '"/>';
+    out += text(50, yh - 3, '수두 head hw = ' + p.hw.toFixed(1) + ' m');
+
+    /* weight (down) and uplift (up) arrows on one pressure scale */
+    var cw = r.ok ? te : ac, cu = r.ok ? bl : ac;
+    var yc = (yH + yB) / 2, lw = 8 + r.weight * 0.19, lu = 8 + r.uplift * 0.24;
+    [78, 116].forEach(function (x) { out += arrow(x, yc - lw, yc, cw); });
+    [62, 88, 114, 134].forEach(function (x) { out += arrow(x, Math.min(298, yB + lu), yB, cu); });
+    out += text(146, yc + 4, '자중 W = ' + r.weight.toFixed(0) + ' kPa ' + (r.ok ? '≥' : '&lt;') + ' 1.2U');
+    out += text(146, Math.min(296, yB + 13), '양압력 Uplift U = ' + r.uplift.toFixed(1) + ' kPa');
+
+    out += text(495, yc + 4, '차수점토 Clay D = ' + D.toFixed(1) + ' m', 'end');
+    out += text(495, 295, '피압대수층 Aquifer (sand/gravel)', 'end');
+    svg.innerHTML = out;
+  }
+
+  function update() {
+    var p = { H: read('H'), D: read('D'), hw: read('hw'), Td: read('Td'), dia: read('dia'), tau: read('tau') };
+    var r = calc(p);
+    var units = { H: [1, 'm'], D: [1, 'm'], hw: [1, 'm'], Td: [0, 'kN'], dia: [3, 'm'], tau: [0, 'kPa'] };
+    Object.keys(units).forEach(function (k) {
+      q('[data-v="' + k + '"]').textContent = p[k].toFixed(units[k][0]) + ' ' + units[k][1];
+    });
+    set('fs', (Math.floor(r.fs * 100 + 1e-9) / 100).toFixed(2));
+    set('badge', r.ok ? 'PASS 적합' : 'FAIL 부적합');
+    q('[data-o="badge"]').classList.toggle('fail', r.ok === false);
+    set('press', '자중 W ' + r.weight.toFixed(1) + ' / 양압 U ' + r.uplift.toFixed(1) + ' kPa');
+    set('lb', r.lb.toFixed(2) + ' m');
+    set('lbnote', r.lb > 10 ? '10 m 초과, 재검토 Review' : '안전율 SF = 2.5 적용');
+    set('dh', r.dh.toFixed(1) + ' mm');
+    set('ratio', 'δh/H = ' + r.ratio.toFixed(2) + ' %');
+    set('dv', r.dv.toFixed(1) + ' mm');
+    set('zone', '영향폭 Zone ≈ ' + (2 * p.H).toFixed(0) + ' m (2H)');
+    draw(p, r);
+  }
+
+  root.querySelectorAll('input[type="range"]').forEach(function (el) { el.addEventListener('input', update); });
+  update();
+})();
+</script>
+</div>
+</div>
+</section>
+
+
+<section class="slide">
+  <div class="s-eyebrow rv d1">DESIGN EXAMPLE · Uplift</div>
+  <h2 class="s-title rv d1">ADV4.1. 점토 차수층의 융기와 감압 목표</h2>
+  <div class="ex-card rv d2">
+    <div class="ex-head"><span class="ex-badge">ADV4.1</span><span>실무 설계 계산 (Design Verification)</span></div>
+    <div class="ex-prob">잔류 점토 D=5 m, <i>γ</i><sub>sat</sub>=18.5 kN/m³, 점토 하면 기준 <i>h</i><sub>w</sub>=8 m, <i>γ</i><sub>w</sub>=9.81 kN/m³다. 상면은 대기압이며 측면전단과 상재하중은 무시한다.</div>
+    <ol class="ex-steps"><li>1단계. 단위면적당 하향 자중 W=18.5×5=92.5 kPa다.</li>
+<li>2단계. 상향 u=9.81×8=78.48 kPa이므로 FS=W/u=1.1786이다.</li>
+<li>3단계. 예시 목표 범위 1.2~1.5 중 1.5를 택하면 <i>h</i><sub>w</sub>≤92.5/(1.5×9.81)≈6.286 m다.</li></ol>
+    <div class="ex-ans">검토 결과: FS=1.18로 예시 하한에도 미달한다. 감압정으로 수두를 6.28 m 이하로 낮추고 계측으로 확인한다.</div>
+    <div class="pitfall">설계심의·실무 주의사항: 포화자중에 전 양압력을 대응시킨다. 수중단위중량과 전 양압력을 함께 쓰면 부력을 중복 반영한다. 이 검토로 파이핑 안전은 확인되지 않는다.</div>
+  </div>
+</section>
+<section class="slide">
+  <div class="s-eyebrow rv d1">DESIGN EXAMPLE · Anchor</div>
+  <h2 class="s-title rv d1">ADV4.2. 풍화암 정착부의 지반 인발저항</h2>
+  <div class="ex-card rv d2">
+    <div class="ex-head"><span class="ex-badge">ADV4.2</span><span>실무 설계 계산 (Design Verification)</span></div>
+    <div class="ex-prob">설계인장력 <i>T</i><sub>d</sub>=450 kN, 예시 FS=2.5, 천공경 D=0.13 m, 풍화암 <i>τ</i><sub>u</sub>=350 kPa다. 균등부착과 유효경=천공경을 가정한다.</div>
+    <ol class="ex-steps"><li>1단계. 필요 극한저항은 450×2.5=1,125 kN이다.</li>
+<li>2단계. 단위 길이 저항은 πD<i>τ</i><sub>u</sub>=142.94 kN/m, <i>L</i><sub>b</sub>=1,125/142.94≈7.87 m다.</li>
+<li>3단계. 8.0 m로 올리면 허용 인발저항은 π×0.13×8×350/2.5=457.42 kN이다.</li></ol>
+    <div class="ex-ans">검토 결과: 계산 정착장 7.87 m, 예비 채택 8.0 m다. 자유장은 별도 산정한다.</div>
+    <div class="pitfall">설계심의·실무 주의사항: 장대 정착부는 부착응력이 균일하지 않다. 강재 인장과 강재–그라우트 부착을 별도 검토하고 시험으로 지반 저항을 확인한다.</div>
+  </div>
+</section>
+<section class="slide">
+  <div class="s-eyebrow rv d1">DESIGN EXAMPLE · Settlement</div>
+  <h2 class="s-title rv d1">ADV4.3. 배면 침하 영향권과 조사 범위</h2>
+  <div class="ex-card rv d2">
+    <div class="ex-head"><span class="ex-badge">ADV4.3</span><span>실무 설계 계산 (Design Verification)</span></div>
+    <div class="ex-prob">중간 조밀 모래에서 H=16 m다. Clough–O’Rourke 경험자료를 참고한 예시 비율로 δh,max/H=0.2%, δv,max/H=0.15%, 영향거리 2H를 가정한다.</div>
+    <ol class="ex-steps"><li>1단계. 최대 수평변위는 0.002×16×1,000=32 mm다.</li>
+<li>2단계. 최대 지표침하는 0.0015×16×1,000=24 mm다.</li>
+<li>3단계. 벽 배면 영향거리는 2×16=32 m다. Peck 침하도표에서 해당 지반군의 거리별 s/H와 대조한다.</li></ol>
+    <div class="ex-ans">검토 결과: 벽체 32 mm, 지표 24 mm, 1차 조사 범위 32 m다.</div>
+    <div class="pitfall">설계심의·실무 주의사항: 예시 비율은 허용변위가 아니다. 지하수 저하로 발생하는 광역 압밀침하와 건물 기초별 차등침하는 별도 평가한다.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="s-eyebrow">ADVANCED BILINGUAL GLOSSARY · 실무 핵심 용어 한·영 대조표</div>
+  <h2 class="s-title">Adv.04 핵심 용어 한·영 대조표</h2>
+  <div class="card" style="overflow-x:auto;">
+    <table class="gtbl">
+      <thead><tr><th>한글 용어</th><th>영문 용어 (English)</th><th style="text-align:center;">기호</th><th>실무 공학 정의</th></tr></thead>
+      <tbody><tr><td><strong>탄소성보법</strong></td><td>Elastoplastic beam on springs</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'>EI</td><td>흙막이벽을 보로 보고 지반반력을 주·수동 한계로 제한한다.</td></tr>
+<tr><td><strong>수평지반반력계수</strong></td><td>Horizontal subgrade reaction modulus</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'><i>k</i><sub>h</sub></td><td>수평변위당 지반반력이다. 절점 스프링으로 환산할 때 분담면적을 곱한다.</td></tr>
+<tr><td><strong>근입심도</strong></td><td>Embedment depth</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'>De</td><td>굴착면 아래 벽 길이로 수동저항과 침투경로 모두에 관여한다.</td></tr>
+<tr><td><strong>저면 히빙</strong></td><td>Basal heave</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'><i>s</i><sub>u</sub></td><td>연약점토가 배면 하중으로 비배수 전단파괴하여 굴착저면으로 밀려오르는 현상이다.</td></tr>
+<tr><td><strong>피압수 융기</strong></td><td>Hydraulic uplift</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'>u</td><td>하부 피압수의 양압력이 상부 저투수층의 저항을 초과할 때 발생한다.</td></tr>
+<tr><td><strong>파이핑</strong></td><td>Piping</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'>i</td><td>집중 침투로 토립자가 유실되면서 침식 통로가 발달하는 현상이다.</td></tr>
+<tr><td><strong>감압정</strong></td><td>Relief well</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'><i>h</i><sub>w</sub></td><td>피압층을 선택적으로 배수하여 상부 차수층 저면의 압력을 낮춘다.</td></tr>
+<tr><td><strong>자유장</strong></td><td>Free length</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'>Lf</td><td>긴장재가 탄성 신장할 수 있도록 부착을 차단하는 구간이다.</td></tr>
+<tr><td><strong>정착장</strong></td><td>Bond length</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'><i>L</i><sub>b</sub></td><td>긴장력을 그라우트에서 안정 지반으로 전달하는 유효 부착 길이다.</td></tr>
+<tr><td><strong>극한부착응력</strong></td><td>Ultimate bond stress</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'><i>τ</i><sub>u</sub></td><td>인발 파괴하중을 유효 부착면적으로 나눈 평균값이다.</td></tr>
+<tr><td><strong>크리프 변위</strong></td><td>Creep displacement</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'>Δs</td><td>일정 시험하중 유지 중 시간에 따라 증가하는 변위다.</td></tr>
+<tr><td><strong>각변형</strong></td><td>Angular distortion</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'>β</td><td>강체 회전을 분리한 차등침하와 측점 간 거리의 비로 평가한다.</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="s-eyebrow">PE CBT &amp; PYTHON DESIGN VERIFICATION</div>
+  <h2 class="s-title">실무 심화 점검 (CBT) &amp; Python 설계검산</h2>
+  <div class="cbt-grid" style="margin-bottom:14px;">
+    <div class="cbt-card">
+      <span class="cbt-src">문제 1 · 실무·기술사 심화 점검</span>
+      <div class="cbt-q">굴착 직후 벽체 변위는 작지만 하부 피압수두가 상승한다. 우선 검토는?</div>
+      <div class="cbt-opts"><button class="cbt-opt" onclick="checkCbt(this, 0, 0, 2)">① 벽 휨강성 증대</button><button class="cbt-opt" onclick="checkCbt(this, 0, 1, 2)">② 버팀 축력 감소</button><button class="cbt-opt" onclick="checkCbt(this, 0, 2, 2)">③ 잔류층 자중 대비 양압력</button><button class="cbt-opt" onclick="checkCbt(this, 0, 3, 2)">④ 앵커 자유장 단축</button></div>
+      <div class="cbt-exp" id="cbtExp0"><strong>해설:</strong> 벽체 변위가 작아도 수직력 평형은 깨질 수 있다.</div>
+    </div>
+    <div class="cbt-card">
+      <span class="cbt-src">문제 2 · 실무·기술사 심화 점검</span>
+      <div class="cbt-q">앵커 시험에서 계산보다 탄성신장량이 현저히 작다. 점검할 사항은?</div>
+      <div class="cbt-opts"><button class="cbt-opt" onclick="checkCbt(this, 1, 0, 0)">① 자유장 내 의도하지 않은 부착과 계측계</button><button class="cbt-opt" onclick="checkCbt(this, 1, 1, 0)">② 지표침하 영향거리</button><button class="cbt-opt" onclick="checkCbt(this, 1, 2, 0)">③ 피압층 두께</button><button class="cbt-opt" onclick="checkCbt(this, 1, 3, 0)">④ 배면 모래의 포화도만 확인</button></div>
+      <div class="cbt-exp" id="cbtExp1"><strong>해설:</strong> 하중 증분과 EA로 겉보기 자유장을 역산하고 장비 변형 보정과 비교한다.</div>
+    </div>
+    <div class="cbt-card">
+      <span class="cbt-src">문제 3 · 실무·기술사 심화 점검</span>
+      <div class="cbt-q">탄소성보 해석에서 버팀 설치 전 발생한 벽 변위를 초기화하면?</div>
+      <div class="cbt-opts"><button class="cbt-opt" onclick="checkCbt(this, 2, 0, 3)">① 수압이 자동 소산된다</button><button class="cbt-opt" onclick="checkCbt(this, 2, 1, 3)">② 근입장이 증가한다</button><button class="cbt-opt" onclick="checkCbt(this, 2, 2, 3)">③ 수동토압이 항상 전부 동원된다</button><button class="cbt-opt" onclick="checkCbt(this, 2, 3, 3)">④ 누적변위와 지보재 하중 이력이 왜곡된다</button></div>
+      <div class="cbt-exp" id="cbtExp2"><strong>해설:</strong> 신설 버팀의 무응력 기준점과 기존 벽체의 누적변위는 구분해야 한다.</div>
+    </div>
+    <div class="cbt-card">
+      <span class="cbt-src">문제 4 · 실무·기술사 심화 점검</span>
+      <div class="cbt-q">2H 밖에서 침하가 계속되고 지하수위도 낮아진다. 적절한 대응은?</div>
+      <div class="cbt-opts"><button class="cbt-opt" onclick="checkCbt(this, 3, 0, 1)">① 계측 종료</button><button class="cbt-opt" onclick="checkCbt(this, 3, 1, 1)">② 관측 범위 확대와 압밀침하 검토</button><button class="cbt-opt" onclick="checkCbt(this, 3, 2, 1)">③ 벽체 변위만 역산</button><button class="cbt-opt" onclick="checkCbt(this, 3, 3, 1)">④ 2H 밖 자료 제외</button></div>
+      <div class="cbt-exp" id="cbtExp3"><strong>해설:</strong> 굴착 변형 경험곡선의 범위와 지하수 저하의 영향권은 다를 수 있다.</div>
+    </div></div>
+  <div class="card">
+    <div class="c-head">Python 실무 설계검산: 양압력·정착장·배면변위</div>
+    <pre class="code-box">import math as m
+W,u = 5*18.5,9.81*8
+FS = W/u
+limit = W/(1.5*9.81)
+assert W==92.5 and m.isclose(u,78.48) and round(FS,2)==1.18 and FS&lt;1.2
+assert 6.28 &lt; limit &lt; 6.29
+bond = m.pi*0.13*350
+Lb = 450*2.5/bond
+capacity = bond*8/2.5
+assert round(Lb,2)==7.87 and round(capacity,2)==457.42 and capacity&gt;=450
+H = 16
+dh,dv,width = 0.002*H*1000,0.0015*H*1000,2*H
+assert (dh,dv,width)==(32,24,32)
+print(FS,limit,Lb,capacity,dh,dv,width)
+</pre>
+  </div>
+</section>
+
+</main>
+<div class="zoom-modal" id="zoomModal" onclick="this.classList.remove('open')">
+  <img id="zoomImg" src="" alt="확대 도해"><p id="zoomCap"></p>
+</div>
+<footer class="hud-bot">
+  <button class="hud-btn" onclick="prevSlide()">이전 (←)</button>
+  <span style="font-size:12.5px;color:var(--fg-muted);font-weight:700;">키보드 ←/→ 또는 화면 스와이프 · 도해 클릭 시 확대</span>
+  <button class="hud-btn" onclick="nextSlide()">다음 (→)</button>
+</footer>
+<script>
+const slides = Array.from(document.querySelectorAll('.slide'));
+let cur = 0;
+function updateHUD() {
+  slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+  document.getElementById('slideCounter').textContent = `${cur + 1} / ${slides.length}`;
+  document.getElementById('progFill').style.width = `${((cur + 1) / slides.length) * 100}%`;
+}
+function goSlide(n) { cur = Math.max(0, Math.min(slides.length - 1, n)); updateHUD(); }
+function nextSlide() { goSlide(cur + 1); }
+function prevSlide() { goSlide(cur - 1); }
+function toggleTheme() { const h = document.documentElement; h.setAttribute('data-theme', h.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); }
+function openZoom(fig) {
+  const img = fig.querySelector('img'); const cap = fig.querySelector('figcaption');
+  document.getElementById('zoomImg').src = img.src;
+  document.getElementById('zoomCap').textContent = cap ? cap.textContent.replace('클릭 확대', '').trim() : '';
+  document.getElementById('zoomModal').classList.add('open');
+}
+function checkCbt(btn, qIdx, chosen, ans) {
+  btn.parentElement.querySelectorAll('.cbt-opt').forEach((b, idx) => {
+    b.classList.remove('ok', 'no');
+    if (idx === ans) b.classList.add('ok'); else if (idx === chosen) b.classList.add('no');
+  });
+  const exp = document.getElementById('cbtExp' + qIdx);
+  if (exp) exp.style.display = 'block';
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') nextSlide();
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') prevSlide();
+  else if (e.key === 'Escape') document.getElementById('zoomModal').classList.remove('open');
+});
+let touchX = null;
+document.addEventListener('touchstart', e => { touchX = e.changedTouches[0].screenX; }, {passive:true});
+document.addEventListener('touchend', e => {
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].screenX - touchX;
+  if (Math.abs(dx) > 60) { dx < 0 ? nextSlide() : prevSlide(); }
+  touchX = null;
+}, {passive:true});
+updateHUD();
+</script>
+</body>
+</html>

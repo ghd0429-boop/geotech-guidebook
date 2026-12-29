@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>지반공학 심화 Adv.02 이방성 침투·필댐 필터 및 굴착 차수·배수 인터랙티브</title>
+<style>
+:root {
+  --bg:#060A12; --bg-elev:#0D1524; --bg-card:rgba(15,23,42,0.92);
+  --fg:#F8FAFC; --fg-muted:#94A3B8; --line:rgba(255,255,255,0.15); --line-strong:rgba(255,255,255,0.30);
+  --accent:#F97316; --blue:#38BDF8; --teal:#2DD4BF; --red:#F87171; --green:#4ADE80; --gold:#FDE047;
+  --font-sans:"Pretendard","맑은 고딕","Malgun Gothic",-apple-system,sans-serif;
+  --font-math:"Cambria Math","STIX Two Math","Times New Roman",Georgia,serif;
+}
+html[data-theme="light"] {
+  --bg:#F4F7FB; --bg-elev:#FFFFFF; --bg-card:rgba(255,255,255,0.97);
+  --fg:#0F172A; --fg-muted:#475569; --line:rgba(15,23,42,0.14); --line-strong:rgba(15,23,42,0.30);
+  --accent:#EA580C; --blue:#1D4ED8; --teal:#0F766E; --red:#DC2626; --green:#15803D; --gold:#B45309;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--font-sans);}
+.hud-top{position:fixed;top:0;left:0;right:0;height:54px;z-index:60;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid var(--line);background:rgba(6,10,18,0.94);backdrop-filter:blur(12px);}
+html[data-theme="light"] .hud-top{background:rgba(255,255,255,0.95);}
+.hud-brand{font-size:15px;font-weight:900;display:flex;align-items:center;gap:10px;}
+.hud-brand .tag{background:var(--accent);color:#fff;padding:3px 10px;border-radius:999px;font-size:12px;}
+.hud-controls{display:flex;align-items:center;gap:8px;}
+.hud-btn{background:transparent;color:var(--fg);border:1px solid var(--line-strong);padding:6px 13px;font-size:13px;font-weight:700;cursor:pointer;border-radius:999px;font-family:inherit;text-decoration:none;}
+.hud-btn:hover{background:var(--accent);border-color:var(--accent);color:#fff;}
+.hud-counter{font-size:13.5px;font-weight:900;color:var(--blue);margin-right:4px;}
+.progress-rail{position:fixed;top:54px;left:0;right:0;height:3px;z-index:61;background:var(--line);}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--accent));transition:width .35s ease;}
+.deck{position:fixed;inset:57px 0 48px 0;overflow:hidden;}
+.slide{position:absolute;inset:0;padding:20px 34px 24px;display:flex;flex-direction:column;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(14px);transition:opacity .4s ease,transform .4s ease,visibility 0s linear .4s;overflow-y:auto;}
+.slide.active{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0);transition:opacity .4s ease,transform .4s ease,visibility 0s;}
+.s-eyebrow{font-size:12px;font-weight:900;letter-spacing:.12em;color:var(--gold);margin-bottom:4px;}
+.s-title{font-size:clamp(22px,2.5vw,31px);font-weight:900;margin-bottom:14px;}
+.hero-slide{padding:0;justify-content:center;align-items:center;}
+.hero-bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(0.42);}
+.hero-overlay{position:absolute;inset:0;background:radial-gradient(circle at 30% 40%, rgba(11,25,54,0.35), rgba(6,10,18,0.92));}
+.hero-content{position:relative;z-index:2;max-width:960px;padding:30px;text-align:center;color:#F8FAFC;}
+.hero-title{font-size:clamp(32px,4.5vw,54px);font-weight:900;line-height:1.15;margin:10px 0 12px;}
+.hero-title span{color:var(--gold);}
+.hero-sub{font-size:clamp(15px,1.9vw,21px);color:#E2E8F0;font-weight:700;margin-bottom:20px;}
+.hero-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:24px;}
+.hero-pills span{background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.28);padding:6px 14px;border-radius:999px;font-size:13px;font-weight:800;}
+.hero-cta{display:flex;justify-content:center;gap:12px;margin-bottom:16px;flex-wrap:wrap;}
+.start-btn{background:linear-gradient(135deg,#F97316,#EA580C);color:#fff;border:none;padding:13px 34px;border-radius:999px;font-size:17px;font-weight:900;cursor:pointer;font-family:inherit;}
+.sec-btn{background:rgba(255,255,255,0.15);color:#fff;border:1px solid rgba(255,255,255,0.32);padding:13px 24px;border-radius:999px;font-size:15px;font-weight:800;text-decoration:none;}
+.hero-meta{font-size:13.5px;color:#CBD5E1;font-weight:700;}
+.grid-2-wide{display:grid;grid-template-columns:1.05fr 0.95fr;gap:18px;align-items:start;}
+.card{background:var(--bg-card);border:1px solid var(--line);border-radius:15px;padding:18px 20px;}
+.c-head{font-size:18px;font-weight:900;color:var(--blue);margin-bottom:8px;}
+.lead-p{font-size:15.5px;line-height:1.7;margin-bottom:12px;}
+.kpi-col{display:flex;flex-direction:column;gap:8px;}
+.kpi-chip{background:rgba(56,189,248,0.13);border-left:4px solid var(--blue);padding:9px 13px;border-radius:9px;font-size:14.8px;font-weight:800;}
+.bullet-list{padding-left:20px;display:flex;flex-direction:column;gap:9px;font-size:15.2px;line-height:1.65;}
+.fig-box{background:#FFFFFF;border-radius:14px;padding:10px;text-align:center;border:2px solid var(--line);cursor:zoom-in;}
+.fig-box img{max-width:100%;max-height:290px;width:auto;height:auto;object-fit:contain;display:block;margin:0 auto;}
+.fig-box figcaption{margin-top:7px;font-size:13px;font-weight:900;color:#0F172A;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;}
+.zoom-hint{background:#E0F2FE;color:#0369A1;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;}
+.zoom-modal{position:fixed;inset:0;z-index:200;background:rgba(2,6,23,0.92);display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;cursor:zoom-out;}
+.zoom-modal.open{display:flex;}
+.zoom-modal img{max-width:94vw;max-height:82vh;background:#fff;padding:14px;border-radius:16px;object-fit:contain;}
+.zoom-modal p{color:#F8FAFC;font-size:16px;font-weight:800;margin-top:12px;}
+.ex-card{background:var(--bg-card);border:1px solid var(--line);border-radius:15px;padding:20px;}
+.ex-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:14px;font-weight:900;color:var(--teal);}
+.ex-badge{background:var(--accent);color:#fff;padding:3px 11px;border-radius:999px;font-size:13px;}
+.ex-prob{font-size:15.5px;line-height:1.66;background:rgba(56,189,248,0.12);padding:12px 15px;border-radius:11px;margin-bottom:12px;}
+.ex-steps{list-style:none;padding-left:0;display:flex;flex-direction:column;gap:8px;font-size:15.5px;line-height:1.66;margin-bottom:12px;}
+.ex-ans{background:rgba(74,222,128,0.16);border:2px solid rgba(74,222,128,0.5);padding:10px 14px;border-radius:11px;font-size:16px;font-weight:900;margin-bottom:9px;}
+.pitfall{background:rgba(248,113,113,0.14);border:1.5px solid rgba(248,113,113,0.45);padding:9px 13px;border-radius:11px;font-size:14.5px;color:var(--red);font-weight:800;}
+.cbt-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.cbt-card{background:var(--bg-card);border:1px solid var(--line);border-radius:14px;padding:16px;}
+.cbt-src{display:inline-block;background:rgba(249,115,22,0.18);color:var(--accent);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:900;margin-bottom:8px;}
+.cbt-q{font-size:15px;font-weight:800;line-height:1.55;margin-bottom:10px;}
+.cbt-opts{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.cbt-opt{background:rgba(255,255,255,0.06);color:var(--fg);border:1.5px solid var(--line-strong);border-radius:10px;padding:9px 11px;font-size:13.5px;font-weight:800;cursor:pointer;text-align:left;font-family:inherit;}
+.cbt-opt.ok{background:rgba(74,222,128,0.24);border-color:var(--green);}
+.cbt-opt.no{background:rgba(248,113,113,0.24);border-color:var(--red);}
+.cbt-exp{display:none;margin-top:9px;padding:9px 11px;border-radius:9px;background:rgba(56,189,248,0.14);font-size:13.5px;line-height:1.55;}
+.gtbl{width:100%;border-collapse:collapse;font-size:13.5px;}
+.gtbl th{background:rgba(56,189,248,0.2);color:var(--fg);padding:8px 10px;text-align:left;border-bottom:2px solid var(--blue);}
+.gtbl td{padding:7px 10px;border-bottom:1px solid var(--line);}
+.code-box{background:#020617;color:#E2E8F0;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13px;line-height:1.55;overflow-x:auto;max-height:420px;font-family:Consolas,"D2Coding",monospace;}
+.hud-bot{position:fixed;bottom:0;left:0;right:0;height:48px;z-index:60;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-top:1px solid var(--line);background:rgba(6,10,18,0.94);}
+html[data-theme="light"] .hud-bot{background:rgba(255,255,255,0.95);}
+@media(max-width:920px){
+  .grid-2-wide,.cbt-grid,.cbt-opts{grid-template-columns:1fr;}
+  .slide{padding:14px 14px 28px;} .hud-top{padding:0 10px;height:48px;}
+  .hud-brand{font-size:12px;} .hud-brand span:last-child{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .hud-btn{padding:5px 9px;font-size:11.5px;} .deck{inset:51px 0 44px 0;} .hud-bot{height:44px;padding:0 10px;}
+}
+</style>
+</head>
+<body>
+<header class="hud-top">
+  <div class="hud-brand"><span class="tag">실무심화 Adv.02</span><span>이방성 침투·필댐 필터 및 굴착 차수·배수 (Anisotropic Seepage, Filters & Dewatering)</span></div>
+  <div class="hud-controls">
+    <span class="hud-counter" id="slideCounter">1 / 9</span>
+    <a class="hud-btn" href="지반공학_심화_Adv02_이방성침투_차수배수_강의노트.pdf" target="_blank">PDF</a>
+    <button class="hud-btn" onclick="toggleTheme()">테마</button>
+    <a class="hud-btn" href="../index.html">포털</a>
+  </div>
+</header>
+<div class="progress-rail"><div class="progress-fill" id="progFill"></div></div>
+<main class="deck" id="deck">
+
+<section class="slide active hero-slide">
+  <div class="hero-bg" style="background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NjAgNDQwIiB3aWR0aD0iOTYwIiBoZWlnaHQ9IjQ0MCI+DQo8ZGVmcz4NCiAgPHN0eWxlPg0KICAgIC50LXRpdGxlIHsgZm9udDogODAwIDE3LjVweCAiUHJldGVuZGFyZCIsIk1hbGd1biBHb3RoaWMiLHNhbnMtc2VyaWY7IGZpbGw6ICMwRjIzNEI7IH0NCiAgICAudC1zdWIgeyBmb250OiA3MDAgMTNweCAiUHJldGVuZGFyZCIsIk1hbGd1biBHb3RoaWMiLHNhbnMtc2VyaWY7IGZpbGw6ICMzMzQxNTU7IH0NCiAgICAudC1sYmwgeyBmb250OiA3MDAgMTMuNXB4ICJDYW1icmlhIE1hdGgiLCJUaW1lcyBOZXcgUm9tYW4iLHNlcmlmOyBmaWxsOiAjMEYxNzJBOyB9DQogICAgLnQtc20geyBmb250OiA2MDAgMTJweCAiUHJldGVuZGFyZCIsIk1hbGd1biBHb3RoaWMiLHNhbnMtc2VyaWY7IGZpbGw6ICM0NzU1Njk7IH0NCiAgICAudC1hY2MgeyBmb250OiA4MDAgMTNweCAiUHJldGVuZGFyZCIsIk1hbGd1biBHb3RoaWMiLHNhbnMtc2VyaWY7IGZpbGw6ICNFQTU4MEM7IH0NCiAgPC9zdHlsZT4NCiAgPG1hcmtlciBpZD0iYXJyIiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjgiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI3IiBtYXJrZXJIZWlnaHQ9IjciIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj4NCiAgICA8cGF0aCBkPSJNIDAgMSBMIDEwIDUgTCAwIDkgeiIgZmlsbD0iIzBGMjM0QiIvPg0KICA8L21hcmtlcj4NCiAgPG1hcmtlciBpZD0iYXJyLW8iIHZpZXdCb3g9IjAgMCAxMCAxMCIgcmVmWD0iOCIgcmVmWT0iNSIgbWFya2VyV2lkdGg9IjciIG1hcmtlckhlaWdodD0iNyIgb3JpZW50PSJhdXRvLXN0YXJ0LXJldmVyc2UiPg0KICAgIDxwYXRoIGQ9Ik0gMCAxIEwgMTAgNSBMIDAgOSB6IiBmaWxsPSIjRUE1ODBDIi8+DQogIDwvbWFya2VyPg0KICA8bWFya2VyIGlkPSJhcnItYiIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSI4IiByZWZZPSI1IiBtYXJrZXJXaWR0aD0iNyIgbWFya2VySGVpZ2h0PSI3IiBvcmllbnQ9ImF1dG8tc3RhcnQtcmV2ZXJzZSI+DQogICAgPHBhdGggZD0iTSAwIDEgTCAxMCA1IEwgMCA5IHoiIGZpbGw9IiMwMjg0QzciLz4NCiAgPC9tYXJrZXI+DQo8L2RlZnM+DQo8cmVjdCB3aWR0aD0iOTYwIiBoZWlnaHQ9IjQ0MCIgZmlsbD0iI0ZGRkZGRiIvPg0KDQo8cmVjdCB3aWR0aD0iOTYwIiBoZWlnaHQ9IjQ0MCIgZmlsbD0iIzBCMTkzNiIvPg0KPCEtLSBTb2lsIHN0cmF0YSAtLT4NCjxyZWN0IHg9IjAiIHk9IjEzMCIgd2lkdGg9Ijk2MCIgaGVpZ2h0PSI2MCIgZmlsbD0iIzkyNDAwRSIgZmlsbC1vcGFjaXR5PSIwLjQyIi8+DQo8cmVjdCB4PSIwIiB5PSIxOTAiIHdpZHRoPSI5NjAiIGhlaWdodD0iOTUiIGZpbGw9IiMxRTNBNUYiIGZpbGwtb3BhY2l0eT0iMC42NSIvPg0KPHJlY3QgeD0iMCIgeT0iMjg1IiB3aWR0aD0iOTYwIiBoZWlnaHQ9IjE1NSIgZmlsbD0iIzFFMjkzQiIvPg0KPGxpbmUgeDE9IjAiIHkxPSIxODUiIHgyPSI5NjAiIHkyPSIxODUiIHN0cm9rZT0iIzM4QkRGOCIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtZGFzaGFycmF5PSIxMCA2Ii8+DQo8IS0tIERlZXAgQnJhY2VkIEV4Y2F2YXRpb24gLS0+DQo8cmVjdCB4PSI3MCIgeT0iMTMwIiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjEzNSIgZmlsbD0iIzBGMTcyQSIgc3Ryb2tlPSIjRjhGQUZDIiBzdHJva2Utd2lkdGg9IjIiLz4NCjxyZWN0IHg9IjY0IiB5PSIxMzAiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxOTAiIGZpbGw9IiNFQTU4MEMiLz4NCjxyZWN0IHg9IjMwNiIgeT0iMTMwIiB3aWR0aD0iMTAiIGhlaWdodD0iMTkwIiBmaWxsPSIjRUE1ODBDIi8+DQo8bGluZSB4MT0iNzQiIHkxPSIxNjgiIHgyPSIzMDYiIHkyPSIxNjgiIHN0cm9rZT0iIzM4QkRGOCIgc3Ryb2tlLXdpZHRoPSI0Ii8+DQo8bGluZSB4MT0iNzQiIHkxPSIyMTUiIHgyPSIzMDYiIHkyPSIyMTUiIHN0cm9rZT0iIzM4QkRGOCIgc3Ryb2tlLXdpZHRoPSI0Ii8+DQo8IS0tIEdyb3VuZCBBbmNob3JzIC0tPg0KPGxpbmUgeDE9IjMxNiIgeTE9IjE4MCIgeDI9IjQwNSIgeTI9IjIyNSIgc3Ryb2tlPSIjRkRCQTc0IiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWRhc2hhcnJheT0iNiAzIi8+DQo8bGluZSB4MT0iMzE2IiB5MT0iMjMwIiB4Mj0iNDA1IiB5Mj0iMjc1IiBzdHJva2U9IiNGREJBNzQiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtZGFzaGFycmF5PSI2IDMiLz4NCjwhLS0gUGlsZWQgUmFmdCBGb3VuZGF0aW9uIC0tPg0KPHJlY3QgeD0iNDYwIiB5PSIxMDIiIHdpZHRoPSIxOTAiIGhlaWdodD0iMjgiIGZpbGw9IiNDQkQ1RTEiIHN0cm9rZT0iIzM4QkRGOCIgc3Ryb2tlLXdpZHRoPSIyIi8+DQo8cmVjdCB4PSI0ODUiIHk9IjEzMCIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE4NSIgZmlsbD0iIzk0QTNCOCIvPg0KPHJlY3QgeD0iNTQ4IiB5PSIxMzAiIHdpZHRoPSIxNCIgaGVpZ2h0PSIxODUiIGZpbGw9IiM5NEEzQjgiLz4NCjxyZWN0IHg9IjYxMSIgeT0iMTMwIiB3aWR0aD0iMTQiIGhlaWdodD0iMTg1IiBmaWxsPSIjOTRBM0I4Ii8+DQo8IS0tIE5BVE0vVEJNIFR1bm5lbCAtLT4NCjxjaXJjbGUgY3g9IjgwNSIgY3k9IjM0MCIgcj0iNTYiIGZpbGw9IiMwRjE3MkEiIHN0cm9rZT0iI0VBNTgwQyIgc3Ryb2tlLXdpZHRoPSI1Ii8+DQo8Y2lyY2xlIGN4PSI4MDUiIGN5PSIzNDAiIHI9IjY4IiBmaWxsPSJub25lIiBzdHJva2U9IiMzOEJERjgiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWRhc2hhcnJheT0iNiA0Ii8+DQo8IS0tIEdyaWQgb3ZlcmxheSAtLT4NCjxnIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLW9wYWNpdHk9IjAuMDgiIHN0cm9rZS13aWR0aD0iMSI+DQogIDxsaW5lIHgxPSIwIiB5MT0iODAiIHgyPSI5NjAiIHkyPSI4MCIvPjxsaW5lIHgxPSIwIiB5MT0iMjQwIiB4Mj0iOTYwIiB5Mj0iMjQwIi8+PGxpbmUgeDE9IjAiIHkxPSIzNjAiIHgyPSI5NjAiIHkyPSIzNjAiLz4NCiAgPGxpbmUgeDE9IjE2MCIgeTE9IjAiIHgyPSIxNjAiIHkyPSI0NDAiLz48bGluZSB4MT0iMzIwIiB5MT0iMCIgeDI9IjMyMCIgeTI9IjQ0MCIvPjxsaW5lIHgxPSI0ODAiIHkxPSIwIiB4Mj0iNDgwIiB5Mj0iNDQwIi8+DQogIDxsaW5lIHgxPSI2NDAiIHkxPSIwIiB4Mj0iNjQwIiB5Mj0iNDQwIi8+PGxpbmUgeDE9IjgwMCIgeTE9IjAiIHgyPSI4MDAiIHkyPSI0NDAiLz4NCjwvZz4NCg0KPC9zdmc+');"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="s-eyebrow">AJOU UNIVERSITY · PRACTITIONER &amp; PE ADVANCED EDITION</div>
+    <h1 class="hero-title">지반공학 심화 Adv.02<br><span>이방성 침투·필댐 필터 및 굴착 차수·배수</span></h1>
+    <div class="hero-sub">Anisotropic Seepage, Filters & Dewatering · 이방성 투수변환(kh/kv) · Terzaghi 필터 5조건 · 필댐 코어·드레인 · 굴착 차수 그라우팅 및 Well Point</div>
+    <div class="hero-pills"><span>이방성 변환 (kh/kv)</span><span>등가투수계수 (keq)</span><span>Terzaghi 필터 5조건</span><span>Thiem 양수식</span><span>차수 그라우팅</span></div>
+    <div class="hero-cta">
+      <button class="start-btn" onclick="goSlide(1)">심화 강의 시작</button>
+      <a class="sec-btn" href="지반공학_심화_Adv02_이방성침투_차수배수_강의노트.pdf" target="_blank">심화 강의노트 PDF</a>
+    </div>
+    <div class="hero-meta">아주대학교 건설시스템공학과 · 홍순호 특임교수 · KDS 실무·기술사 심화</div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="s-eyebrow">PE &amp; DESIGN REVIEW CHECKPOINTS · 핵심 설계심의 포인트</div>
+  <h2 class="s-title">이방성 침투·필댐 필터 및 굴착 차수·배수 실무 핵심 도해 및 심의 체크포인트</h2>
+  <div class="grid-2-wide">
+    <div class="card">
+      <div class="c-head">실무·기술사 핵심 체크포인트</div>
+      <ul class="bullet-list"><li>[설계심의 포인트] KDS 11 10 10 §2.2.2(1)④ 라·마에 맞춰 층별 수압과 투수 조건을 분리한다. 복수 대수층을 관통한 개방공 수위의 대표성을 검토한다.</li>
+<li>[설계심의 포인트] Terzaghi 입도비 2항에 내부안정성·시공 중 재료분리 저항성·내구성을 더한 5항으로 심의한다. 뒤 세 항은 실무 보완사항이며 분산성 점토는 별도 침식시험을 검토한다.</li>
+<li>[설계심의 포인트] 필댐 코어에서 필터·연직배수층·수평배수층·말단 배수구까지 접속부별로 역필터 조건과 통수단면을 검토한다. 하류 수위 상승 시 출구 잠김도 반영한다.</li>
+<li>[설계심의 포인트] 그라우팅 시험구간의 주입압과 지반융기를 함께 기록한다. 웰포인트 시험양수 시 외부 관측정 수위와 침하가 동반 하강하면 차수 결함과 재주입 필요성을 검토한다.</li></ul>
+    </div>
+    <figure class="fig-box" onclick="openZoom(this)">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NjAgNDQwIiB3aWR0aD0iOTYwIiBoZWlnaHQ9IjQ0MCI+DQo8ZGVmcz4NCiAgPHN0eWxlPg0KICAgIC50LXRpdGxlIHsgZm9udDogODAwIDE3LjVweCAiUHJldGVuZGFyZCIsIk1hbGd1biBHb3RoaWMiLHNhbnMtc2VyaWY7IGZpbGw6ICMwRjIzNEI7IH0NCiAgICAudC1zdWIgeyBmb250OiA3MDAgMTNweCAiUHJldGVuZGFyZCIsIk1hbGd1biBHb3RoaWMiLHNhbnMtc2VyaWY7IGZpbGw6ICMzMzQxNTU7IH0NCiAgICAudC1sYmwgeyBmb250OiA3MDAgMTMuNXB4ICJDYW1icmlhIE1hdGgiLCJUaW1lcyBOZXcgUm9tYW4iLHNlcmlmOyBmaWxsOiAjMEYxNzJBOyB9DQogICAgLnQtc20geyBmb250OiA2MDAgMTJweCAiUHJldGVuZGFyZCIsIk1hbGd1biBHb3RoaWMiLHNhbnMtc2VyaWY7IGZpbGw6ICM0NzU1Njk7IH0NCiAgICAudC1hY2MgeyBmb250OiA4MDAgMTNweCAiUHJldGVuZGFyZCIsIk1hbGd1biBHb3RoaWMiLHNhbnMtc2VyaWY7IGZpbGw6ICNFQTU4MEM7IH0NCiAgPC9zdHlsZT4NCiAgPG1hcmtlciBpZD0iYXJyIiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjgiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI3IiBtYXJrZXJIZWlnaHQ9IjciIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj4NCiAgICA8cGF0aCBkPSJNIDAgMSBMIDEwIDUgTCAwIDkgeiIgZmlsbD0iIzBGMjM0QiIvPg0KICA8L21hcmtlcj4NCiAgPG1hcmtlciBpZD0iYXJyLW8iIHZpZXdCb3g9IjAgMCAxMCAxMCIgcmVmWD0iOCIgcmVmWT0iNSIgbWFya2VyV2lkdGg9IjciIG1hcmtlckhlaWdodD0iNyIgb3JpZW50PSJhdXRvLXN0YXJ0LXJldmVyc2UiPg0KICAgIDxwYXRoIGQ9Ik0gMCAxIEwgMTAgNSBMIDAgOSB6IiBmaWxsPSIjRUE1ODBDIi8+DQogIDwvbWFya2VyPg0KICA8bWFya2VyIGlkPSJhcnItYiIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSI4IiByZWZZPSI1IiBtYXJrZXJXaWR0aD0iNyIgbWFya2VySGVpZ2h0PSI3IiBvcmllbnQ9ImF1dG8tc3RhcnQtcmV2ZXJzZSI+DQogICAgPHBhdGggZD0iTSAwIDEgTCAxMCA1IEwgMCA5IHoiIGZpbGw9IiMwMjg0QzciLz4NCiAgPC9tYXJrZXI+DQo8L2RlZnM+DQo8cmVjdCB3aWR0aD0iOTYwIiBoZWlnaHQ9IjQ0MCIgZmlsbD0iI0ZGRkZGRiIvPg0KDQo8dGV4dCB4PSI0ODAiIHk9IjMyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBjbGFzcz0idC10aXRsZSI+QW5pc290cm9waWMgU2VlcGFnZSBUcmFuc2Zvcm1hdGlvbiAmYW1wOyBUZXJ6YWdoaSBGaWx0ZXIgQ3JpdGVyaWEgKOydtOuwqeyEsSDsuajtiKwg67CPIO2VhO2EsCk8L3RleHQ+DQo8cmVjdCB4PSIyOCIgeT0iNTYiIHdpZHRoPSI0NDAiIGhlaWdodD0iMzU0IiByeD0iMTIiIGZpbGw9IiNGOEZBRkMiIHN0cm9rZT0iI0NCRDVFMSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4NCjx0ZXh0IHg9IjI0OCIgeT0iODQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGNsYXNzPSJ0LXN1YiI+KGEpIOydtOuwqeyEsSDsp4DrsJggKGtoICZndDsga3YpIOy2leyymSDrs4DtmZg8L3RleHQ+DQo8cmVjdCB4PSI2NCIgeT0iMTE0IiB3aWR0aD0iMzY4IiBoZWlnaHQ9Ijg0IiBmaWxsPSIjQkFFNkZEIiBmaWxsLW9wYWNpdHk9IjAuNDUiIHN0cm9rZT0iIzAyODRDNyIgc3Ryb2tlLXdpZHRoPSIyIi8+DQo8dGV4dCB4PSIyNDgiIHk9IjE1MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgY2xhc3M9InQtbGJsIj7sm5Dsp4DrsJg6IGtoID0gOSBrdiAgKOyImO2PiSDtiKzsiJgg7Jqw7IS4KTwvdGV4dD4NCjx0ZXh0IHg9IjI0OCIgeT0iMTc2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBjbGFzcz0idC1zbSI+7IiY7Y+JIOy5mOyImCB4PC90ZXh0Pg0KPGxpbmUgeDE9IjI0OCIgeTE9IjIwMiIgeDI9IjI0OCIgeTI9IjIzNiIgc3Ryb2tlPSIjRUE1ODBDIiBzdHJva2Utd2lkdGg9IjMiIG1hcmtlci1lbmQ9InVybCgjYXJyLW8pIi8+DQo8dGV4dCB4PSIyNjYiIHk9IjIyNCIgY2xhc3M9InQtYWNjIj54JyA9IHggwrcg4oiaKGt2IC8ga2gpPC90ZXh0Pg0KPHJlY3QgeD0iMTg0IiB5PSIyNDIiIHdpZHRoPSIxMjgiIGhlaWdodD0iODQiIGZpbGw9IiNGREU2OEEiIGZpbGwtb3BhY2l0eT0iMC41NSIgc3Ryb2tlPSIjRUE1ODBDIiBzdHJva2Utd2lkdGg9IjIuNSIvPg0KPHRleHQgeD0iMjQ4IiB5PSIyODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGNsYXNzPSJ0LWxibCI+67OA7ZmYIOuLqOuptDwvdGV4dD4NCjx0ZXh0IHg9IjI0OCIgeT0iMzAyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBjbGFzcz0idC1zbSI+eCcgPSB4IC8gMzwvdGV4dD4NCjx0ZXh0IHg9IjI0OCIgeT0iMzcwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBjbGFzcz0idC1sYmwiPmtlcSA9IOKImihraCDCtyBrdiksICAgcSA9IGtlcSDCtyBIIMK3IChOZiAvIE5kKTwvdGV4dD4NCg0KPHJlY3QgeD0iNDkyIiB5PSI1NiIgd2lkdGg9IjQ0MCIgaGVpZ2h0PSIzNTQiIHJ4PSIxMiIgZmlsbD0iI0Y4RkFGQyIgc3Ryb2tlPSIjMEYyMzRCIiBzdHJva2Utd2lkdGg9IjIiLz4NCjx0ZXh0IHg9IjcxMiIgeT0iODgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGNsYXNzPSJ0LXRpdGxlIiBmb250LXNpemU9IjE2Ij5UZXJ6YWdoaSDtlYTthLAg7ISk6rOEIDXrjIAg7KGw6rG0ICjtjIzsnbTtlZEg67Cp7KeAKTwvdGV4dD4NCjxsaW5lIHgxPSI1MTYiIHkxPSIxMDQiIHgyPSI5MDgiIHkyPSIxMDQiIHN0cm9rZT0iI0NCRDVFMSIvPg0KPHRleHQgeD0iNTI0IiB5PSIxNDQiIGNsYXNzPSJ0LWxibCI+MS4g7IS466a97J6QIOycoOy2nCDrsKnsp4AgKFJldGVudGlvbik6IEQxNShmKSAvIEQ4NShiKSDiiaQgNCB+IDU8L3RleHQ+DQo8dGV4dCB4PSI1MjQiIHk9IjE4NCIgY2xhc3M9InQtbGJsIj4yLiDstqnrtoTtlZwg7Yis7IiY7ISxIChQZXJtZWFiaWxpdHkpOiBEMTUoZikgLyBEMTUoYikg4omlIDQgfiA1PC90ZXh0Pg0KPHRleHQgeD0iNTI0IiB5PSIyMjQiIGNsYXNzPSJ0LWxibCI+My4g7J6F64+E6rOh7ISgIO2Pie2WieyEsTogRDUwKGYpIC8gRDUwKGIpIOKJpCAyNTwvdGV4dD4NCjx0ZXh0IHg9IjUyNCIgeT0iMjY0IiBjbGFzcz0idC1sYmwiPjQuIOyekOq4sCDsl6zqs7zCt+u5hOygkOywqeyEsTogTm8uMjAwIO2GteqzvOycqCDiiaQgNSUgKOu5hOyGjOyEsSk8L3RleHQ+DQo8dGV4dCB4PSI1MjQiIHk9IjMwNCIgY2xhc3M9InQtbGJsIj41LiDtjrjshJ0g67Cp7KeAIChTZWdyZWdhdGlvbik6IO2VhO2EsCDstZzrjIDsnoXqsr0g4omkIDc1IG1tPC90ZXh0Pg0KPHRleHQgeD0iNTI0IiB5PSIzNTYiIGNsYXNzPSJ0LWFjYyI+4oC7IFRoaWVtIO2UvOyVleuMgOyImOy4tSDslpHsiJg6IFEgPSAyz4BrYnMgLyBsbihSIC8gcncpPC90ZXh0Pg0KDQo8L3N2Zz4=" alt="그림 2.1 이방성 지반 축척변환과 Terzaghi 필터 5대 설계 조건">
+      <figcaption>그림 2.1 이방성 지반 축척변환과 Terzaghi 필터 5대 설계 조건 <span class="zoom-hint">클릭 확대</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="s-eyebrow">PROJECT CASE · 실무 프로젝트 연계 사례</div>
+  <h2 class="s-title">지방하천 제방 인접 배수장(가상)</h2>
+  <div class="card">
+    <p class="lead-p">예시 설계에서 배수장 굴착부와 하천의 수두차를 8 m로 두었다. 층상 모래의 수평투수계수는 연직값의 9배로 가정했다. 시험양수 중 제방 측 관측정까지 수위가 내려가 차수벽 하부의 우회 침투를 검토했다. 차수 보강 후 피압층 목표 강하량 4 m를 기준으로 감압정 가동 순서를 정했다.</p>
+    <div class="kpi-col"><div class="kpi-chip">수두차 8 m</div>
+<div class="kpi-chip"><i>k</i><sub>h</sub>/<i>k</i><sub>v</sub>=9</div>
+<div class="kpi-chip">목표 강하 4 m</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="s-eyebrow">PRACTITIONER SIMULATOR · CLAUDE CODE LAB</div>
+  <h2 class="s-title">이방성 침투(kh/kv) &amp; Terzaghi 필터 조건 검증기</h2>
+  <div style="flex:1;min-height:0;"><div class="a2s-root">
+<style>
+.a2s-root{--a2s-fg:var(--fg,#1f2937);--a2s-mut:var(--fg-muted,#6b7280);--a2s-line:var(--line,#d1d5db);--a2s-acc:var(--accent,#d9480f);--a2s-blue:var(--blue,#2563eb);--a2s-teal:var(--teal,#0d9488);--a2s-card:var(--bg-card,#ffffff);box-sizing:border-box;container-type:inline-size;color:var(--a2s-fg);background:var(--a2s-card);border:1px solid var(--a2s-line);border-radius:8px;padding:8px 10px;font:12px/1.35 system-ui,"Malgun Gothic",sans-serif}
+@media (prefers-color-scheme:dark){.a2s-root{--a2s-fg:var(--fg,#e5e7eb);--a2s-mut:var(--fg-muted,#9ca3af);--a2s-line:var(--line,#4b5563);--a2s-acc:var(--accent,#fb7a3c);--a2s-blue:var(--blue,#60a5fa);--a2s-teal:var(--teal,#2dd4bf);--a2s-card:var(--bg-card,#111827)}}
+[data-theme="dark"] .a2s-root,.dark .a2s-root,.a2s-root[data-theme="dark"]{--a2s-fg:var(--fg,#e5e7eb);--a2s-mut:var(--fg-muted,#9ca3af);--a2s-line:var(--line,#4b5563);--a2s-acc:var(--accent,#fb7a3c);--a2s-blue:var(--blue,#60a5fa);--a2s-teal:var(--teal,#2dd4bf);--a2s-card:var(--bg-card,#111827)}
+[data-theme="light"] .a2s-root,.a2s-root[data-theme="light"]{--a2s-fg:var(--fg,#1f2937);--a2s-mut:var(--fg-muted,#6b7280);--a2s-line:var(--line,#d1d5db);--a2s-acc:var(--accent,#d9480f);--a2s-blue:var(--blue,#2563eb);--a2s-teal:var(--teal,#0d9488);--a2s-card:var(--bg-card,#ffffff)}
+.a2s-root *{box-sizing:border-box}
+.a2s-root .a2s-title{margin:0 0 6px;padding:0;border:0;font-size:13px;line-height:1.3;font-weight:700;color:var(--a2s-fg)}
+.a2s-root .a2s-grid{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:10px}
+.a2s-root .a2s-ctl{display:block;margin:0 0 3px}
+.a2s-root .a2s-head{display:flex;justify-content:space-between;gap:6px;white-space:nowrap}
+.a2s-root .a2s-head output{font-weight:700;color:var(--a2s-blue);font-variant-numeric:tabular-nums}
+.a2s-root .a2s-range{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--a2s-mut)}
+.a2s-root input[type="range"]{flex:1;min-width:0;height:16px;margin:0;padding:0;accent-color:var(--a2s-blue)}
+.a2s-root .a2s-kpis{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px}
+.a2s-root .a2s-kpi{border:1px solid var(--a2s-line);border-radius:6px;padding:3px 6px}
+.a2s-root .a2s-kpi span{display:block;font-size:11px;color:var(--a2s-mut)}
+.a2s-root .a2s-kpi strong{display:block;font-size:13px;font-variant-numeric:tabular-nums}
+.a2s-root .a2s-kpi small{display:block;font-size:11px;color:var(--a2s-mut);min-height:15px}
+.a2s-root svg{display:block;width:100%;height:auto;overflow:hidden}
+.a2s-root svg text{fill:var(--a2s-fg);font-size:11px;font-family:inherit}
+.a2s-root svg .a2s-mt{fill:var(--a2s-mut)}
+.a2s-root .a2s-badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.a2s-root .a2s-badge{flex:1 1 130px;border:2px solid var(--a2s-teal);border-radius:6px;padding:2px 6px;font-size:11px}
+.a2s-root .a2s-badge b{color:var(--a2s-teal);font-size:13px;margin-right:4px}
+.a2s-root .a2s-badge.a2s-fail{border-color:var(--a2s-acc);border-style:dashed}
+.a2s-root .a2s-badge.a2s-fail b{color:var(--a2s-acc)}
+.a2s-root .a2s-note{margin:5px 0 0;font-size:11px;color:var(--a2s-mut)}
+@container (max-width:600px){.a2s-root .a2s-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<h3 class="a2s-title">이방성 침투(kh/kv) &amp; Terzaghi 필터 조건 검증기 (Anisotropic Seepage &amp; Filter Checker)</h3>
+<div class="a2s-grid">
+  <section aria-label="입력 (Inputs)">
+    <label class="a2s-ctl"><span class="a2s-head"><span>투수계수비 (Ratio) kh/kv</span><output data-o="r"></output></span>
+      <span class="a2s-range"><span>1</span><input type="range" data-i="r" min="1" max="25" step="0.5" value="9"><span>25</span></span></label>
+    <label class="a2s-ctl"><span class="a2s-head"><span>연직 투수계수 (Vertical) kv</span><output data-o="lk"></output></span>
+      <span class="a2s-range"><span>1e-6</span><input type="range" data-i="lk" min="-6" max="-4" step="0.05" value="-5"><span>1e-4</span></span></label>
+    <label class="a2s-ctl"><span class="a2s-head"><span>수두차 (Head diff.) H</span><output data-o="H"></output></span>
+      <span class="a2s-range"><span>2</span><input type="range" data-i="H" min="2" max="15" step="0.5" value="8"><span>15</span></span></label>
+    <label class="a2s-ctl"><span class="a2s-head"><span>원지반 (Base) D15b</span><output data-o="b15"></output></span>
+      <span class="a2s-range"><span>0.02</span><input type="range" data-i="b15" min="0.02" max="0.2" step="0.005" value="0.08"><span>0.20</span></span></label>
+    <label class="a2s-ctl"><span class="a2s-head"><span>원지반 (Base) D85b</span><output data-o="b85"></output></span>
+      <span class="a2s-range"><span>0.15</span><input type="range" data-i="b85" min="0.15" max="1" step="0.01" value="0.4"><span>1.00</span></span></label>
+    <label class="a2s-ctl"><span class="a2s-head"><span>필터 (Filter) D15f</span><output data-o="f15"></output></span>
+      <span class="a2s-range"><span>0.20</span><input type="range" data-i="f15" min="0.2" max="3" step="0.05" value="1.2"><span>3.00</span></span></label>
+    <div class="a2s-kpis">
+      <div class="a2s-kpi"><span>수평 (Horizontal) kh</span><strong data-o="kh"></strong><small>m/s</small></div>
+      <div class="a2s-kpi"><span>등가 (Equivalent) keq</span><strong data-o="keq"></strong><small>m/s</small></div>
+      <div class="a2s-kpi"><span>축척 (Scale) √(kv/kh)</span><strong data-o="s"></strong><small>x′ = x·√(kv/kh)</small></div>
+      <div class="a2s-kpi"><span>침투유량 (Seepage) q</span><strong data-o="q"></strong><small data-o="qd"></small></div>
+    </div>
+  </section>
+  <section aria-label="도해 (Diagrams)">
+    <svg data-s="sec" viewBox="0 0 470 196" role="img" aria-label="실제 단면과 변환 단면 (Physical and transformed sections)"></svg>
+    <svg data-s="chart" viewBox="0 0 470 92" role="img" aria-label="필터 입경비와 기준 (Filter ratios and limits)"></svg>
+    <div class="a2s-badges" aria-live="polite">
+      <div class="a2s-badge" data-b="ret"></div>
+      <div class="a2s-badge" data-b="perm"></div>
+      <div class="a2s-badge" data-b="all"></div>
+    </div>
+  </section>
+</div>
+<p class="a2s-note">가정 (Assumptions): kh = (kh/kv)·kv, keq = √(kh·kv), q = keq·H·(Nf/Nd), 유선망 형상계수 (shape factor) Nf/Nd = 0.40 고정. 필터 (Filter): 유실방지 (retention) D15f/D85b ≤ 5, 투수성 (permeability) D15f/D15b ≥ 4. 단면은 널말뚝 개략도 (schematic sheet pile, confocal-ellipse flow net)이며 축척 없음 (not to scale).</p>
+<script>
+(function () {
+  var script = document.currentScript;
+  var root = script ? script.closest(".a2s-root") : document.querySelector(".a2s-root");
+  if (root === null) return;
+  var SHAPE = 0.4;
+  var q = function (sel) { return root.querySelector(sel); };
+  var out = function (k, v) { q('[data-o="' + k + '"]').textContent = v; };
+  var num = function (k, d) {
+    var v = parseFloat(q('[data-i="' + k + '"]').value);
+    return Number.isFinite(v) ? v : d;
+  };
+  var sci = function (v) { return Number.isFinite(v) ? v.toExponential(2) : "-"; };
+  var fix = function (v, n) { return Number.isFinite(v) ? v.toFixed(n) : "-"; };
+  var line = function (x1, y1, x2, y2, color, extra) {
+    return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="stroke:var(--a2s-' + color + ')" ' + (extra || "") + "/>";
+  };
+  var text = function (x, y, s, anchor, cls) {
+    return '<text x="' + x + '" y="' + y + '" text-anchor="' + (anchor || "start") + '" class="' + (cls || "") + '">' + s + "</text>";
+  };
+
+  /* One section panel: horizontal coordinates are multiplied by sx (1 = physical). */
+  function panel(cx, sx, s, H) {
+    var W = 210 * sx, x0 = cx - W / 2, top = 64, depth = 110, d = 44, half = W / 2;
+    var wh = 8 + H * 2.1;
+    var g = '<svg x="' + x0 + '" y="' + top + '" width="' + W + '" height="' + depth + '" viewBox="0 0 ' + W + " " + depth + '" style="width:' + W + "px;height:" + depth + 'px">';
+    g += '<rect x="0" y="0" width="' + W + '" height="' + depth + '" style="fill:var(--a2s-mut);opacity:.12"/>';
+    var path = function (pts, color, extra) {
+      return '<polyline points="' + pts.join(" ") + '" style="fill:none;stroke:var(--a2s-' + color + ')" ' + extra + "/>";
+    };
+    var pt = function (mu, nu) {
+      var x = half + d * Math.sinh(mu) * Math.cos(nu) * sx / s;
+      var y = d * Math.cosh(mu) * Math.sin(nu);
+      return x.toFixed(1) + "," + y.toFixed(1);
+    };
+    [0.3, 0.65, 1.05, 1.45].forEach(function (mu) {
+      var pts = [];
+      for (var i = 0; i <= 60; i++) pts.push(pt(mu, Math.PI * i / 60));
+      g += path(pts, "blue", 'stroke-width="1.5"');
+    });
+    [Math.PI / 6, Math.PI / 3, Math.PI / 2, 2 * Math.PI / 3, 5 * Math.PI / 6].forEach(function (nu) {
+      var pts = [];
+      for (var i = 0; i <= 30; i++) pts.push(pt(1.8 * i / 30, nu));
+      g += path(pts, "mut", 'stroke-width="0.8" stroke-dasharray="3 3"');
+    });
+    g += "</svg>";
+    g += '<rect x="' + x0 + '" y="' + (top - wh) + '" width="' + half + '" height="' + wh + '" style="fill:var(--a2s-blue);opacity:.22"/>';
+    g += line(x0, top - wh, cx, top - wh, "blue", 'stroke-width="1.5"');
+    g += line(x0, top, x0 + W, top, "fg", 'stroke-width="1.5"');
+    g += line(x0, top + depth, x0 + W, top + depth, "fg", 'stroke-width="3"');
+    g += line(cx, top - wh - 4, cx, top + d, "acc", 'stroke-width="4"');
+    var ax = cx + Math.min(10, half / 2);
+    g += line(ax, top - wh, ax, top, "fg", 'stroke-width="1"');
+    g += line(cx, top - wh, ax + 4, top - wh, "mut", 'stroke-dasharray="2 2"');
+    g += '<path d="M' + ax + " " + (top - wh) + "l-3 6h6z M" + ax + " " + top + 'l-3 -6h6z" style="fill:var(--a2s-fg)"/>';
+    g += text(ax + 6, top - wh / 2 + 4, "H = " + fix(H, 1) + " m");
+    return g;
+  }
+
+  function drawSections(ratio, s, H) {
+    var g = text(115, 12, "(a) 실제 단면 (Physical)", "middle") +
+      text(355, 12, "(b) 변환 단면 (Transformed)", "middle") +
+      line(235, 4, 235, 192, "line");
+    g += panel(115, 1, s, H) + panel(355, s, s, H);
+    g += text(115, 189, "폭 (width) L, kh/kv = " + fix(ratio, 1), "middle", "a2s-mt");
+    g += text(355, 189, "폭 (width) " + fix(s, 3) + "·L, √(kv/kh) = " + fix(s, 3), "middle", "a2s-mt");
+    q('[data-s="sec"]').innerHTML = g;
+  }
+
+  function drawChart(ret, perm) {
+    var lo = Math.log10(0.1), hi = Math.log10(200), x0 = 92, x1 = 424;
+    var X = function (v) {
+      var t = (Math.log10(Math.max(v, 0.1)) - lo) / (hi - lo);
+      return x0 + Math.min(Math.max(t, 0), 1) * (x1 - x0);
+    };
+    var row = function (y, label, v, limit, upper, ok) {
+      var from = upper ? x0 : X(limit), to = upper ? X(limit) : x1;
+      var color = ok ? "teal" : "acc", x = X(v);
+      var r = text(0, y + 4, label);
+      r += '<rect x="' + from + '" y="' + (y - 8) + '" width="' + (to - from) + '" height="16" style="fill:var(--a2s-teal);opacity:.16"/>';
+      r += line(x0, y, x1, y, "line", 'stroke-width="2"');
+      r += line(X(limit), y - 11, X(limit), y + 11, "fg", 'stroke-width="2" stroke-dasharray="4 2"');
+      r += text(X(limit) + 4, y - 7, (upper ? "≤ " : "≥ ") + limit, "start", "a2s-mt");
+      r += ok
+        ? '<circle cx="' + x + '" cy="' + y + '" r="6" style="fill:var(--a2s-' + color + ')"/>'
+        : '<path d="M' + x + " " + (y - 7) + "l7 7l-7 7l-7 -7z" + '" style="fill:var(--a2s-' + color + ')"/>';
+      r += text(470, y + 4, fix(v, 2), "end");
+      return r;
+    };
+    var g = row(18, "D15f/D85b", ret.v, 5, true, ret.ok) + row(50, "D15f/D15b", perm.v, 4, false, perm.ok);
+    [0.1, 1, 10, 100].forEach(function (t) {
+      g += line(X(t), 64, X(t), 68, "mut") + text(X(t), 79, String(t), "middle", "a2s-mt");
+    });
+    g += line(x0, 64, x1, 64, "mut");
+    g += text((x0 + x1) / 2, 90, "입경비, 로그축 (Size ratio, log scale) / 음영 (shaded) = 만족 (OK)", "middle", "a2s-mt");
+    q('[data-s="chart"]').innerHTML = g;
+  }
+
+  function badge(key, ok, title, detail) {
+    var el = q('[data-b="' + key + '"]');
+    el.classList.toggle("a2s-fail", ok === false);
+    el.innerHTML = "<b>" + (ok ? "PASS" : "FAIL") + "</b>" + title + "<br>" + detail;
+  }
+
+  function update() {
+    var ratio = Math.max(num("r", 9), 1);
+    var kv = Math.pow(10, num("lk", -5));
+    var H = num("H", 8);
+    var b15 = Math.max(num("b15", 0.08), 0.001);
+    var b85 = Math.max(num("b85", 0.4), 0.001);
+    var f15 = num("f15", 1.2);
+    var kh = ratio * kv;
+    var s = 1 / Math.sqrt(ratio);
+    var keq = Math.sqrt(kh * kv);
+    var flow = keq * H * SHAPE;
+    var ret = { v: f15 / b85 };
+    var perm = { v: f15 / b15 };
+    ret.ok = ret.v <= 5 + 1e-9;
+    perm.ok = perm.v >= 4 - 1e-9;
+
+    out("r", fix(ratio, 1));
+    out("lk", kv.toExponential(1) + " m/s");
+    out("H", fix(H, 1) + " m");
+    out("b15", fix(b15, 3) + " mm");
+    out("b85", fix(b85, 2) + " mm");
+    out("f15", fix(f15, 2) + " mm");
+    out("kh", sci(kh));
+    out("keq", sci(keq));
+    out("s", fix(s, 3));
+    out("q", sci(flow) + " m³/s/m");
+    out("qd", "= " + fix(flow * 86400, 2) + " m³/day/m");
+
+    drawSections(ratio, s, H);
+    drawChart(ret, perm);
+    badge("ret", ret.ok, "유실방지 (Retention)", fix(ret.v, 2) + " (기준 limit ≤ 5)");
+    badge("perm", perm.ok, "투수성 (Permeability)", fix(perm.v, 2) + " (기준 limit ≥ 4)");
+    badge("all", ret.ok && perm.ok, "종합 (Overall)", "두 조건 동시 (both criteria)");
+  }
+
+  root.querySelectorAll('input[type="range"]').forEach(function (el) {
+    el.addEventListener("input", update);
+  });
+  update();
+})();
+</script>
+</div>
+</div>
+</section>
+
+
+<section class="slide">
+  <div class="s-eyebrow rv d1">DESIGN EXAMPLE · Flow net</div>
+  <h2 class="s-title rv d1">ADV2.1. 이방성 단면의 단위 폭 침투량</h2>
+  <div class="ex-card rv d2">
+    <div class="ex-head"><span class="ex-badge">ADV2.1</span><span>실무 설계 계산 (Design Verification)</span></div>
+    <div class="ex-prob">정상 2차원 포화침투에서 <i>k</i><sub>h</sub>=9×10⁻⁵, <i>k</i><sub>v</sub>=1×10⁻⁵ m/s, H=8 m다. 변환 단면의 Nf=3, Nd=9다.</div>
+    <ol class="ex-steps"><li>1단계. <i>k</i><sub>h</sub>·hxx+<i>k</i><sub>v</sub>·hzz=0에서 x*=x√(<i>k</i><sub>v</sub>/<i>k</i><sub>h</sub>)=x/3, z*=z로 놓는다.</li>
+<li>2단계. <i>k</i><sub>eq</sub>=√(<i>k</i><sub>h</sub>·<i>k</i><sub>v</sub>)=3×10⁻⁵ m/s이며 각 수두강하는 8/9 m다.</li>
+<li>3단계. q=<i>k</i><sub>eq</sub>·H·Nf/Nd=3×10⁻⁵×8×3/9=8×10⁻⁵ m²/s다.</li></ol>
+    <div class="ex-ans">검토 결과: 단위 폭당 6.912 m³/(day·m)다.</div>
+    <div class="pitfall">설계심의·실무 주의사항: 변환도에서 측정한 수평거리는 실제의 1/3이다. 국부 동수경사는 실제 좌표에서 재계산한다.</div>
+  </div>
+</section>
+<section class="slide">
+  <div class="s-eyebrow rv d1">DESIGN EXAMPLE · Filter</div>
+  <h2 class="s-title rv d1">ADV2.2. 코어 접촉 필터의 입도 판정</h2>
+  <div class="ex-card rv d2">
+    <div class="ex-head"><span class="ex-badge">ADV2.2</span><span>실무 설계 계산 (Design Verification)</span></div>
+    <div class="ex-prob">비분산성 모재 D15b=0.08 mm, D85b=0.40 mm, 필터 D15f=1.20 mm다. 예비 기준 4~5 중 보유 상한 4와 투수 하한 5를 택한다.</div>
+    <ol class="ex-steps"><li>1단계. 보유비=1.20/0.40=3.0≤4다.</li>
+<li>2단계. 투수비=1.20/0.08=15≥5다.</li>
+<li>3단계. 필터 허용 범위는 5×0.08≤D15f≤4×0.40, 즉 0.40~1.60 mm다.</li></ol>
+    <div class="ex-ans">검토 결과: 두 입도비는 적합하다. 나머지 세 항은 전체 입도곡선과 시공·내구성 자료가 필요하다.</div>
+    <div class="pitfall">설계심의·실무 주의사항: 다짐 후 파쇄와 운반 중 분리로 접촉면 입도가 달라진다. 공급원 평균 입도만으로 승인하지 않는다.</div>
+  </div>
+</section>
+<section class="slide">
+  <div class="s-eyebrow rv d1">DESIGN EXAMPLE · Thiem</div>
+  <h2 class="s-title rv d1">ADV2.3. 완전관통정의 정상 양수량</h2>
+  <div class="ex-card rv d2">
+    <div class="ex-head"><span class="ex-badge">ADV2.3</span><span>실무 설계 계산 (Design Verification)</span></div>
+    <div class="ex-prob">균질 피압층 k=10⁻⁴ m/s, b=10 m, 정수두 경계 R=100 m, 정 반경 rw=0.2 m다. 정 손실 없이 s=4 m를 유지한다.</div>
+    <ol class="ex-steps"><li>1단계. T=kb=0.001 m²/s이고 전 구간 피압 상태를 가정한다.</li>
+<li>2단계. 방사류 Q=2πrT·dh/dr를 적분하면 Q=2πTs/ln(R/rw)다.</li>
+<li>3단계. ln(500)=6.214608이므로 Q=0.00404414 m³/s다. 하루 86,400초를 곱한다.</li></ol>
+    <div class="ex-ans">검토 결과: 약 4.044 L/s, 349.41 m³/day다.</div>
+    <div class="pitfall">설계심의·실무 주의사항: 다수 정에서는 수위강하가 중첩된다. 단일 정 유량을 정 수만큼 곱해 목표 수위를 보증할 수 없다.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="s-eyebrow">ADVANCED BILINGUAL GLOSSARY · 실무 핵심 용어 한·영 대조표</div>
+  <h2 class="s-title">Adv.02 핵심 용어 한·영 대조표</h2>
+  <div class="card" style="overflow-x:auto;">
+    <table class="gtbl">
+      <thead><tr><th>한글 용어</th><th>영문 용어 (English)</th><th style="text-align:center;">기호</th><th>실무 공학 정의</th></tr></thead>
+      <tbody><tr><td><strong>투수 이방성</strong></td><td>Hydraulic anisotropy</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'><i>k</i><sub>h</sub>/<i>k</i><sub>v</sub></td><td>층리 방향과 직교 방향의 투수계수가 다르다. 주축이 경사져 있으면 먼저 좌표를 회전한다.</td></tr>
+<tr><td><strong>등가투수계수</strong></td><td>Equivalent hydraulic conductivity</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'><i>k</i><sub>eq</sub></td><td>균질한 직교 이방성 지반의 변환 유선망에서 쓰는 기하평균이다.</td></tr>
+<tr><td><strong>유로수</strong></td><td>Number of flow channels</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'>Nf</td><td>인접 유선 사이 통로를 센다. 부분 유로는 폭에 비례해 반영한다.</td></tr>
+<tr><td><strong>등수두 강하수</strong></td><td>Number of potential drops</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'>Nd</td><td>상하류 경계 사이의 동일 수두차 구간 수다.</td></tr>
+<tr><td><strong>유출동수경사</strong></td><td>Exit gradient</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'>iexit</td><td>하류 최종 수두강하를 실제 유로 길이로 나누어 근사한다.</td></tr>
+<tr><td><strong>입자 보유성</strong></td><td>Particle retention</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'>D15f/D85b</td><td>인접 세립재가 필터 공극으로 빠져나가는 위험을 평가한다.</td></tr>
+<tr><td><strong>투수성 기준</strong></td><td>Permeability criterion</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'>D15f/D15b</td><td>입경비로 배수능을 선별한다. 실제 투수시험과 구별한다.</td></tr>
+<tr><td><strong>내부 안정성</strong></td><td>Internal stability</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'>H/F</td><td>조립 골격 사이에서 세립분이 이동하는지 입도곡선 구간별로 검토한다.</td></tr>
+<tr><td><strong>연직배수층</strong></td><td>Chimney drain</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'>—</td><td>코어 하류 균열 누수를 받아 수평배수층으로 유도한다.</td></tr>
+<tr><td><strong>차수 그라우팅</strong></td><td>Curtain grouting</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'>—</td><td>절리 충전으로 누수 경로를 줄이며 확인공 수압시험으로 잔류 투수성을 평가한다.</td></tr>
+<tr><td><strong>웰포인트</strong></td><td>Wellpoint</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'>WP</td><td>다수의 소구경 집수관을 흡입관에 연결한다. 양정과 손실수두가 단수 선정에 관여한다.</td></tr>
+<tr><td><strong>투수량계수</strong></td><td>Transmissivity</td><td style='text-align:center;font-family:Cambria Math,serif;font-weight:700;'>T</td><td>피압층의 두께 방향 투수계수 적분값으로 균질층에서는 kb다.</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="s-eyebrow">PE CBT &amp; PYTHON DESIGN VERIFICATION</div>
+  <h2 class="s-title">실무 심화 점검 (CBT) &amp; Python 설계검산</h2>
+  <div class="cbt-grid" style="margin-bottom:14px;">
+    <div class="cbt-card">
+      <span class="cbt-src">문제 1 · 실무·기술사 심화 점검</span>
+      <div class="cbt-q">변환 유선망에서 수평 최종 구간이 0.4 m이고 <i>k</i><sub>h</sub>/<i>k</i><sub>v</sub>=9다. 실제 구간은?</div>
+      <div class="cbt-opts"><button class="cbt-opt" onclick="checkCbt(this, 0, 0, 2)">① 0.133 m</button><button class="cbt-opt" onclick="checkCbt(this, 0, 1, 2)">② 0.4 m</button><button class="cbt-opt" onclick="checkCbt(this, 0, 2, 2)">③ 1.2 m</button><button class="cbt-opt" onclick="checkCbt(this, 0, 3, 2)">④ 3.6 m</button></div>
+      <div class="cbt-exp" id="cbtExp0"><strong>해설:</strong> 변환 수평길이에 √9를 곱해 복원한다.</div>
+    </div>
+    <div class="cbt-card">
+      <span class="cbt-src">문제 2 · 실무·기술사 심화 점검</span>
+      <div class="cbt-q">접촉 필터의 D15f만 작게 조정할 때 우선 재검토할 항목은?</div>
+      <div class="cbt-opts"><button class="cbt-opt" onclick="checkCbt(this, 1, 0, 0)">① 투수비 하한</button><button class="cbt-opt" onclick="checkCbt(this, 1, 1, 0)">② 보유비 상한 초과</button><button class="cbt-opt" onclick="checkCbt(this, 1, 2, 0)">③ 코어 자중 증가</button><button class="cbt-opt" onclick="checkCbt(this, 1, 3, 0)">④ 상류 수두 증가</button></div>
+      <div class="cbt-exp" id="cbtExp1"><strong>해설:</strong> 보유비와 투수비가 함께 작아져 배수능 부족이 먼저 문제가 될 수 있다.</div>
+    </div>
+    <div class="cbt-card">
+      <span class="cbt-src">문제 3 · 실무·기술사 심화 점검</span>
+      <div class="cbt-q">정상 피압 Thiem 식에서 R만 2배로 늘리고 강하량을 유지한다. Q는?</div>
+      <div class="cbt-opts"><button class="cbt-opt" onclick="checkCbt(this, 2, 0, 3)">① 2배</button><button class="cbt-opt" onclick="checkCbt(this, 2, 1, 3)">② 절반</button><button class="cbt-opt" onclick="checkCbt(this, 2, 2, 3)">③ 동일</button><button class="cbt-opt" onclick="checkCbt(this, 2, 3, 3)">④ 로그 분모 증가로 감소</button></div>
+      <div class="cbt-exp" id="cbtExp2"><strong>해설:</strong> ln(2R/rw)=ln(R/rw)+ln2이므로 선형비례하지 않는다.</div>
+    </div>
+    <div class="cbt-card">
+      <span class="cbt-src">문제 4 · 실무·기술사 심화 점검</span>
+      <div class="cbt-q">웰포인트 가동 후 표층만 배수되고 하부 피압수두가 유지된다. 조치는?</div>
+      <div class="cbt-opts"><button class="cbt-opt" onclick="checkCbt(this, 3, 0, 1)">① 표층 펌프만 증설</button><button class="cbt-opt" onclick="checkCbt(this, 3, 1, 1)">② 층별 관측 후 피압층 전용 감압정 검토</button><button class="cbt-opt" onclick="checkCbt(this, 3, 2, 1)">③ 표층 수위를 피압수두로 대체</button><button class="cbt-opt" onclick="checkCbt(this, 3, 3, 1)">④ 차수벽 내외 평균수위 적용</button></div>
+      <div class="cbt-exp" id="cbtExp3"><strong>해설:</strong> 저투수층이 수리적으로 분리하면 표층 배수만으로 바닥 양압력이 해소되지 않는다.</div>
+    </div></div>
+  <div class="card">
+    <div class="c-head">Python 실무 설계검산: 침투량·필터·양수량</div>
+    <pre class="code-box">import math as m
+kh, kv = 9e-5, 1e-5
+scale, keq = m.sqrt(kv/kh), m.sqrt(kh*kv)
+q = keq*8*3/9
+assert m.isclose(scale,1/3) and m.isclose(keq,3e-5)
+assert m.isclose(q,8e-5) and m.isclose(q*86400,6.912)
+a,b,f = 0.08,0.40,1.20
+assert m.isclose(f/b,3) and m.isclose(f/a,15) and 5*a &lt;= f &lt;= 4*b
+Q = 2*m.pi*1e-4*10*4/m.log(100/0.2)
+assert round(Q,8)==0.00404414 and round(Q*86400,2)==349.41
+print(scale,keq,q,f/b,f/a,Q,Q*86400)
+</pre>
+  </div>
+</section>
+
+</main>
+<div class="zoom-modal" id="zoomModal" onclick="this.classList.remove('open')">
+  <img id="zoomImg" src="" alt="확대 도해"><p id="zoomCap"></p>
+</div>
+<footer class="hud-bot">
+  <button class="hud-btn" onclick="prevSlide()">이전 (←)</button>
+  <span style="font-size:12.5px;color:var(--fg-muted);font-weight:700;">키보드 ←/→ 또는 화면 스와이프 · 도해 클릭 시 확대</span>
+  <button class="hud-btn" onclick="nextSlide()">다음 (→)</button>
+</footer>
+<script>
+const slides = Array.from(document.querySelectorAll('.slide'));
+let cur = 0;
+function updateHUD() {
+  slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+  document.getElementById('slideCounter').textContent = `${cur + 1} / ${slides.length}`;
+  document.getElementById('progFill').style.width = `${((cur + 1) / slides.length) * 100}%`;
+}
+function goSlide(n) { cur = Math.max(0, Math.min(slides.length - 1, n)); updateHUD(); }
+function nextSlide() { goSlide(cur + 1); }
+function prevSlide() { goSlide(cur - 1); }
+function toggleTheme() { const h = document.documentElement; h.setAttribute('data-theme', h.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); }
+function openZoom(fig) {
+  const img = fig.querySelector('img'); const cap = fig.querySelector('figcaption');
+  document.getElementById('zoomImg').src = img.src;
+  document.getElementById('zoomCap').textContent = cap ? cap.textContent.replace('클릭 확대', '').trim() : '';
+  document.getElementById('zoomModal').classList.add('open');
+}
+function checkCbt(btn, qIdx, chosen, ans) {
+  btn.parentElement.querySelectorAll('.cbt-opt').forEach((b, idx) => {
+    b.classList.remove('ok', 'no');
+    if (idx === ans) b.classList.add('ok'); else if (idx === chosen) b.classList.add('no');
+  });
+  const exp = document.getElementById('cbtExp' + qIdx);
+  if (exp) exp.style.display = 'block';
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') nextSlide();
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') prevSlide();
+  else if (e.key === 'Escape') document.getElementById('zoomModal').classList.remove('open');
+});
+let touchX = null;
+document.addEventListener('touchstart', e => { touchX = e.changedTouches[0].screenX; }, {passive:true});
+document.addEventListener('touchend', e => {
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].screenX - touchX;
+  if (Math.abs(dx) > 60) { dx < 0 ? nextSlide() : prevSlide(); }
+  touchX = null;
+}, {passive:true});
+updateHUD();
+</script>
+</body>
+</html>
