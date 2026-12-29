@@ -151,7 +151,7 @@ html[data-theme="light"] .hud-bot{background:rgba(255,255,255,0.95);}
 </section>
 
 <section class="slide">
-  <div class="s-eyebrow">PRACTITIONER SIMULATOR · CLAUDE CODE LAB</div>
+  <div class="s-eyebrow">PRACTITIONER LAB · SIMULATOR</div>
   <h2 class="s-title">이방성 침투(kh/kv) &amp; Terzaghi 필터 조건 검증기</h2>
   <div style="flex:1;min-height:0;"><div class="a2s-root">
 <style>
@@ -173,6 +173,8 @@ html[data-theme="light"] .hud-bot{background:rgba(255,255,255,0.95);}
 .a2s-root .a2s-kpi strong{display:block;font-size:13px;font-variant-numeric:tabular-nums}
 .a2s-root .a2s-kpi small{display:block;font-size:11px;color:var(--a2s-mut);min-height:15px}
 .a2s-root svg{display:block;width:100%;height:auto;overflow:hidden}
+.a2s-root svg[data-s="sec"]{max-height:250px}
+.a2s-root svg[data-s="chart"]{max-height:120px}
 .a2s-root svg text{fill:var(--a2s-fg);font-size:11px;font-family:inherit}
 .a2s-root svg .a2s-mt{fill:var(--a2s-mut)}
 .a2s-root .a2s-badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
@@ -207,7 +209,7 @@ html[data-theme="light"] .hud-bot{background:rgba(255,255,255,0.95);}
   </section>
   <section aria-label="도해 (Diagrams)">
     <svg data-s="sec" viewBox="0 0 470 196" role="img" aria-label="실제 단면과 변환 단면 (Physical and transformed sections)"></svg>
-    <svg data-s="chart" viewBox="0 0 470 92" role="img" aria-label="필터 입경비와 기준 (Filter ratios and limits)"></svg>
+    <svg data-s="chart" viewBox="0 0 470 102" role="img" aria-label="필터 입경비와 기준 (Filter ratios and limits)"></svg>
     <div class="a2s-badges" aria-live="polite">
       <div class="a2s-badge" data-b="ret"></div>
       <div class="a2s-badge" data-b="perm"></div>
@@ -310,7 +312,7 @@ html[data-theme="light"] .hud-bot{background:rgba(255,255,255,0.95);}
       g += line(X(t), 64, X(t), 68, "mut") + text(X(t), 79, String(t), "middle", "a2s-mt");
     });
     g += line(x0, 64, x1, 64, "mut");
-    g += text((x0 + x1) / 2, 90, "입경비, 로그축 (Size ratio, log scale) / 음영 (shaded) = 만족 (OK)", "middle", "a2s-mt");
+    g += text((x0 + x1) / 2, 97, "입경비, 로그축 (Size ratio, log scale) / 음영 (shaded) = 만족 (OK)", "middle", "a2s-mt");
     q('[data-s="chart"]').innerHTML = g;
   }
 
