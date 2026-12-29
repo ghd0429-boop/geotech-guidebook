@@ -6,7 +6,7 @@
 <title>지반공학 통합 강의 포털 · 아주대학교 건설시스템공학과</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:"Pretendard","맑은 고딕","Malgun Gothic",-apple-system,sans-serif;background:#F4F7FB;color:#0F172A;line-height:1.6;}
+body{font-family:"Pretendard","맑은 고딕","Malgun Gothic",-apple-system,sans-serif;background:#F4F7FB;color:#0F172A;line-height:1.65;}
 header{background:linear-gradient(135deg,#060D1E 0%,#0B1936 52%,#16336B 100%);color:#fff;padding:34px 20px 26px;}
 .wrap{max-width:1120px;margin:0 auto;}
 .eyebrow{font-size:12px;font-weight:800;letter-spacing:.11em;color:#FDBA74;margin-bottom:6px;}
@@ -25,6 +25,30 @@ h1{font-size:clamp(24px,4vw,38px);font-weight:900;margin-bottom:6px;letter-spaci
 main{padding:26px 20px 48px;}
 .panel{display:none;}
 .panel.active{display:block;}
+
+/* Guide Layout */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+.stat-box{background:#fff;border:1.5px solid #E2E8F0;border-radius:14px;padding:16px 18px;text-align:center;box-shadow:0 4px 12px rgba(15,23,42,0.04);}
+.stat-num{font-size:26px;font-weight:900;color:#16336B;line-height:1.15;}
+.stat-lbl{font-size:12.5px;font-weight:700;color:#475569;margin-top:4px;}
+.guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;}
+.gcard{background:#fff;border:1.5px solid #E2E8F0;border-radius:14px;padding:20px;box-shadow:0 4px 14px rgba(15,23,42,0.04);}
+.gcard h2{font-size:17.5px;font-weight:900;color:#0B1936;border-left:4px solid #EA580C;padding-left:10px;margin-bottom:10px;}
+.gcard p,.gcard li{font-size:14px;color:#334155;margin-bottom:6px;}
+.gcard ul,.gcard ol{padding-left:20px;}
+.roadmap{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+.step-box{background:#fff;border:1.5px solid #CBD5E1;border-top:4px solid #16336B;border-radius:12px;padding:14px;}
+.step-box.adv{border-top-color:#EA580C;}
+.step-tag{font-size:11.5px;font-weight:900;color:#EA580C;margin-bottom:4px;}
+.step-box h4{font-size:14.5px;font-weight:900;color:#0B1936;margin-bottom:6px;}
+.step-box p{font-size:12.8px;color:#475569;}
+.sim-tbl{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;border:1.5px solid #E2E8F0;font-size:13.5px;}
+.sim-tbl th{background:#0B1936;color:#fff;padding:10px 12px;text-align:left;}
+.sim-tbl td{padding:8px 12px;border-bottom:1px solid #E2E8F0;}
+.sim-tbl tr:nth-child(even) td{background:#F8FAFC;}
+.tlink{display:inline-block;background:#16336B;color:#fff;padding:4px 11px;border-radius:7px;font-size:12px;font-weight:800;text-decoration:none;}
+.tlink.adv{background:#EA580C;}
+
 .sec-info{background:#EFF6FF;border-left:4px solid #1D4ED8;padding:11px 15px;border-radius:0 10px 10px 0;margin-bottom:18px;font-size:13.8px;color:#1E293B;}
 .sec-info.adv{background:#FEFCE8;border-left-color:#CA8A04;}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;}
@@ -45,7 +69,8 @@ h3{font-size:17.5px;font-weight:900;color:#0B1936;margin-bottom:3px;}
 .btn.primary.adv{background:#0B1936;border-color:#0B1936;}
 .btn.primary:hover{background:#EA580C;border-color:#EA580C;}
 footer{text-align:center;color:#64748B;font-size:12.5px;padding:20px;border-top:1px solid #E2E8F0;}
-@media(max-width:640px){.search{width:100%;}.grid{grid-template-columns:1fr;}}
+@media(max-width:860px){.stats-grid,.roadmap{grid-template-columns:1fr 1fr;}.guide-grid{grid-template-columns:1fr;}}
+@media(max-width:600px){.stats-grid,.roadmap,.grid{grid-template-columns:1fr;}.search{width:100%;}}
 </style>
 </head>
 <body>
@@ -53,13 +78,14 @@ footer{text-align:center;color:#64748B;font-size:12.5px;padding:20px;border-top:
   <div class="wrap">
     <div class="eyebrow">AJOU UNIVERSITY · 건설시스템공학과 · 홍순호 특임교수</div>
     <h1>지반공학 (Geotechnical Engineering) 통합 강의 포털</h1>
-    <p class="sub">KDS 11 · 17 · 27 표준 기호 · 한글·영어 용어 병용 · 인터랙티브 공학 시뮬레이터 22종 수록</p>
+    <p class="sub">KDS 11 · 17 · 27 표준 기호 · 학부 기초편(전 14장) &amp; 실무자 심화편(전 8모듈)</p>
     <div class="dl-row">
       <a class="dl-btn" href="아주대학교_지반공학_전14장_강의노트_합본.pdf" target="_blank">학부 기초편 전 14장 합본 PDF (89쪽)</a>
       <a class="dl-btn sec" href="../advanced/아주대학교_지반공학_실무심화_전8모듈_합본.pdf" target="_blank">실무자 심화편 전 8모듈 합본 PDF (50쪽)</a>
     </div>
     <div class="tabs">
       <div class="tab-group">
+        <button class="tab " id="tabGuide" onclick="setTab('guide')">전체 통합 안내</button>
         <button class="tab active" id="tabBasic" onclick="setTab('basic')">학부 기초편 (전 14장)</button>
         <button class="tab " id="tabAdv" onclick="setTab('adv')">실무자 심화편 (전 8모듈)</button>
       </div>
@@ -67,120 +93,184 @@ footer{text-align:center;color:#64748B;font-size:12.5px;padding:20px;border-top:
     </div>
   </div>
 </header>
+
 <main class="wrap">
+  <!-- PANEL 0: UNIFIED COURSE GUIDE -->
+  <section class="panel " id="panelGuide">
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-num">22개 강의</div><div class="stat-lbl">학부 14장 + 실무 심화 8모듈</div></div>
+      <div class="stat-box"><div class="stat-num">22종 시뮬레이터</div><div class="stat-lbl">브라우저 실시간 공학 실습</div></div>
+      <div class="stat-box"><div class="stat-num">66문항 예제</div><div class="stat-lbl">단계별 풀이 · Python 검산 완료</div></div>
+      <div class="stat-box"><div class="stat-num">88문항 CBT</div><div class="stat-lbl">즉시 채점 · 해설 확인</div></div>
+    </div>
+
+    <div class="guide-grid">
+      <div class="gcard">
+        <h2>트랙별 구성 및 학습 대상</h2>
+        <ul>
+          <li><strong>트랙 1 · 학부 기초편 (Ch.01 ~ Ch.14):</strong> 지반공학 입문자 및 학부생을 대상으로 흙의 기본 물성, 다짐, 투수·유효응력, 전단강도, 토압·흙막이, 사면안정, 압밀, 지반조사, 얕은·깊은기초, 연약지반, 암반·터널의 핵심 원리를 단계별로 정리했습니다.</li>
+          <li><strong>트랙 2 · 실무자 심화편 (Adv.01 ~ Adv.08):</strong> 현장 실무자·설계심의·기술사 준비자를 위해 SHANSEP, 이방성 침투·필터, 응력경로·FEM 구성모델, 대심도 굴착·어스앵커, SSR-FEM, Hansbo 스미어, Fellenius 중립면 통합설계, Hoek-Brown·NATM·TBM 실무를 심화 구성했습니다.</li>
+        </ul>
+      </div>
+      <div class="gcard">
+        <h2>인터랙티브 강의안 및 PDF 활용법</h2>
+        <ol>
+          <li><strong>슬라이드 탐색:</strong> PC에서는 키보드 <code>←</code> / <code>→</code> 방향키, 모바일·태블릿에서는 화면 좌우 스와이프로 이동합니다.</li>
+          <li><strong>도해 클릭 확대:</strong> 모든 공학 모식도와 그래프는 클릭 시 전체 화면 라이트박스로 확대됩니다.</li>
+          <li><strong>시뮬레이터 실습:</strong> 각 장·모듈에 내장된 공학 시뮬레이터의 슬라이더를 직접 움직여 변수 변화에 따른 응력·안전율·침하 거동을 직관적으로 확인할 수 있습니다.</li>
+          <li><strong>인쇄 및 복습:</strong> 상단 <code>PDF</code> 버튼 또는 합본 PDF의 책갈피 기능을 활용해 체계적으로 복습할 수 있습니다.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="roadmap">
+      <div class="step-box">
+        <div class="step-tag">STEP 1 · 물성과 흐름</div>
+        <h4>Ch.01 ~ Ch.03</h4>
+        <p>흙의 삼상관계, USCS 분류, 다짐(OMC·ZAV), Darcy 투수와 유효응력 원리 확립</p>
+      </div>
+      <div class="step-box">
+        <div class="step-tag">STEP 2 · 강도와 안정</div>
+        <h4>Ch.04 ~ Ch.07</h4>
+        <p>Mohr-Coulomb 전단강도, Rankine·Coulomb 토압, 흙막이, 무한·원호 사면안정</p>
+      </div>
+      <div class="step-box">
+        <div class="step-tag">STEP 3 · 침하와 기초</div>
+        <h4>Ch.08 ~ Ch.12</h4>
+        <p>지중응력·액상화, Terzaghi 압밀, SPT/CPT 지반조사, 얕은기초 및 말뚝기초 설계</p>
+      </div>
+      <div class="step-box adv">
+        <div class="step-tag">STEP 4 · 개량·터널·심화</div>
+        <h4>Ch.13~14 &amp; Adv.01~08</h4>
+        <p>연약지반 PBD, 암반·NATM 터널 및 KDS 실무·기술사 심화 8모듈 완결</p>
+      </div>
+    </div>
+
+    <div class="gcard" style="overflow-x:auto;">
+      <h2>전체 인터랙티브 시뮬레이터 22종 빠른 바로가기</h2>
+      <table class="sim-tbl">
+        <thead><tr><th style="width:10%;">구분</th><th style="width:28%;">장 / 모듈 제목</th><th>내장 인터랙티브 시뮬레이터</th><th style="width:10%;">이동</th></tr></thead>
+        <tbody><tr><td><strong>Ch.01</strong></td><td>흙의 성질</td><td>흙의 삼상관계 & USCS 소성도 시뮬레이터</td><td><a class="tlink" href="지반공학_Ch01_흙의_성질_인터랙티브.html">실행</a></td></tr><tr><td><strong>Ch.02</strong></td><td>다짐</td><td>Proctor 다짐곡선 & ZAV 시뮬레이터</td><td><a class="tlink" href="지반공학_Ch02_다짐_인터랙티브.html">실행</a></td></tr><tr><td><strong>Ch.03</strong></td><td>투수와 침투</td><td>Darcy 투수·유효응력 & 보일링 시뮬레이터</td><td><a class="tlink" href="지반공학_Ch03_투수와_침투_인터랙티브.html">실행</a></td></tr><tr><td><strong>Ch.04</strong></td><td>전단강도</td><td>Mohr-Coulomb 파괴포락선 & 삼축압축 시뮬레이터</td><td><a class="tlink" href="지반공학_Ch04_전단강도_인터랙티브.html">실행</a></td></tr><tr><td><strong>Ch.05</strong></td><td>토압</td><td>Rankine 토압 & 옹벽 안정검토 시뮬레이터</td><td><a class="tlink" href="지반공학_Ch05_토압_인터랙티브.html">실행</a></td></tr><tr><td><strong>Ch.06</strong></td><td>흙막이 구조물</td><td>Terzaghi-Peck 흙막이 토압 & 히빙 시뮬레이터</td><td><a class="tlink" href="지반공학_Ch06_흙막이_구조물_인터랙티브.html">실행</a></td></tr><tr><td><strong>Ch.07</strong></td><td>사면안정</td><td>무한사면 안정해석 & 강우 침투 시뮬레이터</td><td><a class="tlink" href="지반공학_Ch07_사면안정_인터랙티브.html">실행</a></td></tr><tr><td><strong>Ch.08</strong></td><td>지중응력 및 내진</td><td>지중응력(2:1·Boussinesq) & 액상화 시뮬레이터</td><td><a class="tlink" href="지반공학_Ch08_지중응력_및_내진_인터랙티브.html">실행</a></td></tr><tr><td><strong>Ch.09</strong></td><td>압밀</td><td>Terzaghi 1차원 압밀침하량 & 압밀시간 시뮬레이터</td><td><a class="tlink" href="지반공학_Ch09_압밀_인터랙티브.html">실행</a></td></tr><tr><td><strong>Ch.10</strong></td><td>지반조사</td><td>SPT N값 보정 & 불교란 시료 면적비 시뮬레이터</td><td><a class="tlink" href="지반공학_Ch10_지반조사_인터랙티브.html">실행</a></td></tr><tr><td><strong>Ch.11</strong></td><td>얕은기초</td><td>Terzaghi 얕은기초 극한지지력 & 탄성침하 시뮬레이터</td><td><a class="tlink" href="지반공학_Ch11_얕은기초_인터랙티브.html">실행</a></td></tr><tr><td><strong>Ch.12</strong></td><td>깊은기초</td><td>단말뚝 정적지지력 & 군말뚝 효율 시뮬레이터</td><td><a class="tlink" href="지반공학_Ch12_깊은기초_인터랙티브.html">실행</a></td></tr><tr><td><strong>Ch.13</strong></td><td>연약지반 개량</td><td>PBD 연직배수(Barron) & 쌍곡선 침하예측 시뮬레이터</td><td><a class="tlink" href="지반공학_Ch13_연약지반_개량_인터랙티브.html">실행</a></td></tr><tr><td><strong>Ch.14</strong></td><td>암반 및 터널</td><td>RMR & Q-System 암반분류 + NATM GRC 시뮬레이터</td><td><a class="tlink" href="지반공학_Ch14_암반_및_터널_인터랙티브.html">실행</a></td></tr><tr><td><strong style="color:#0B1936;">Adv.01</strong></td><td>지반조사 및 지반정수 산정</td><td>SPT/CPT 상관식 & SHANSEP 설계정수 산정기</td><td><a class="tlink adv" href="../advanced/지반공학_심화_Adv01_지반조사_지반정수_인터랙티브.html">실행</a></td></tr><tr><td><strong style="color:#0B1936;">Adv.02</strong></td><td>이방성 침투·필댐 필터 및 굴착 차수·배수</td><td>이방성 침투(kh/kv) & Terzaghi 필터 검증기</td><td><a class="tlink adv" href="../advanced/지반공학_심화_Adv02_이방성침투_차수배수_인터랙티브.html">실행</a></td></tr><tr><td><strong style="color:#0B1936;">Adv.03</strong></td><td>응력경로·불포화토 및 수치해석 구성모델</td><td>MIT p'-q 응력경로 & 불포화토 전단강도 시뮬레이터</td><td><a class="tlink adv" href="../advanced/지반공학_심화_Adv03_응력경로_수치해석_인터랙티브.html">실행</a></td></tr><tr><td><strong style="color:#0B1936;">Adv.04</strong></td><td>도심지 대심도 굴착·흙막이 및 어스앵커</td><td>피압수 융기·어스앵커 정착장·인접침하 시뮬레이터</td><td><a class="tlink adv" href="../advanced/지반공학_심화_Adv04_대심도굴착_어스앵커_인터랙티브.html">실행</a></td></tr><tr><td><strong style="color:#0B1936;">Adv.05</strong></td><td>사면안정·강우침투 및 암반사면 보강설계</td><td>암반 평면파괴(균열수압) & 강도감소법(SSR) 시뮬레이터</td><td><a class="tlink adv" href="../advanced/지반공학_심화_Adv05_사면안정_암반보강_인터랙티브.html">실행</a></td></tr><tr><td><strong style="color:#0B1936;">Adv.06</strong></td><td>연약지반 스미어 압밀·측방유동 및 계측역해석</td><td>Hansbo 스미어 PBD 압밀 & 측방유동 시뮬레이터</td><td><a class="tlink adv" href="../advanced/지반공학_심화_Adv06_연약지반_계측역해석_인터랙티브.html">실행</a></td></tr><tr><td><strong style="color:#0B1936;">Adv.07</strong></td><td>말뚝 중립면 통합설계·수평말뚝 및 내진·액상화</td><td>Fellenius 중립면 & Chang 수평말뚝 시뮬레이터</td><td><a class="tlink adv" href="../advanced/지반공학_심화_Adv07_말뚝중립면_내진액상화_인터랙티브.html">실행</a></td></tr><tr><td><strong style="color:#0B1936;">Adv.08</strong></td><td>암반공학(Hoek-Brown)·NATM 및 TBM 터널 실무</td><td>Hoek-Brown 암반강도(GSI) & TBM 막장압 시뮬레이터</td><td><a class="tlink adv" href="../advanced/지반공학_심화_Adv08_암반공학_NATM_TBM_인터랙티브.html">실행</a></td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- PANEL 1: BASIC 14 CHAPTERS -->
   <section class="panel active" id="panelBasic">
     <div class="sec-info"><strong>학부 기초편 (Undergraduate Fundamentals):</strong> 흙의 성질부터 암반·터널까지 지반공학 전 14장을 핵심 수식, 한·영 용어집, 대표 예제 42문항, CBT 56문항, 인터랙티브 시뮬레이터 14종으로 구성했습니다.</div>
     <div class="grid">
-      <article class="card" data-q="흙의 성질 Basic Properties of Soil ch01">
+      <article class="card" data-q="흙의 성질 Basic Properties of Soil ch01 흙의 삼상관계 & USCS 소성도 시뮬레이터">
         <div class="c-top"><span class="badge">Ch.01</span><span class="pill">학부 기초</span></div>
         <h3>흙의 성질</h3><p class="en">Basic Properties of Soil</p>
         <div class="acts"><a class="btn primary" href="지반공학_Ch01_흙의_성질_인터랙티브.html">인터랙티브 강의</a><a class="btn" href="지반공학_Ch01_흙의_성질_강의노트.pdf" target="_blank">강의노트 PDF</a></div>
       </article>
-      <article class="card" data-q="다짐 Compaction ch02">
+      <article class="card" data-q="다짐 Compaction ch02 Proctor 다짐곡선 & ZAV 시뮬레이터">
         <div class="c-top"><span class="badge">Ch.02</span><span class="pill">학부 기초</span></div>
         <h3>다짐</h3><p class="en">Compaction</p>
         <div class="acts"><a class="btn primary" href="지반공학_Ch02_다짐_인터랙티브.html">인터랙티브 강의</a><a class="btn" href="지반공학_Ch02_다짐_강의노트.pdf" target="_blank">강의노트 PDF</a></div>
       </article>
-      <article class="card" data-q="투수와 침투 Permeability & Seepage ch03">
+      <article class="card" data-q="투수와 침투 Permeability & Seepage ch03 Darcy 투수·유효응력 & 보일링 시뮬레이터">
         <div class="c-top"><span class="badge">Ch.03</span><span class="pill">학부 기초</span></div>
         <h3>투수와 침투</h3><p class="en">Permeability & Seepage</p>
         <div class="acts"><a class="btn primary" href="지반공학_Ch03_투수와_침투_인터랙티브.html">인터랙티브 강의</a><a class="btn" href="지반공학_Ch03_투수와_침투_강의노트.pdf" target="_blank">강의노트 PDF</a></div>
       </article>
-      <article class="card" data-q="전단강도 Shear Strength ch04">
+      <article class="card" data-q="전단강도 Shear Strength ch04 Mohr-Coulomb 파괴포락선 & 삼축압축 시뮬레이터">
         <div class="c-top"><span class="badge">Ch.04</span><span class="pill">학부 기초</span></div>
         <h3>전단강도</h3><p class="en">Shear Strength</p>
         <div class="acts"><a class="btn primary" href="지반공학_Ch04_전단강도_인터랙티브.html">인터랙티브 강의</a><a class="btn" href="지반공학_Ch04_전단강도_강의노트.pdf" target="_blank">강의노트 PDF</a></div>
       </article>
-      <article class="card" data-q="토압 Lateral Earth Pressure ch05">
+      <article class="card" data-q="토압 Lateral Earth Pressure ch05 Rankine 토압 & 옹벽 안정검토 시뮬레이터">
         <div class="c-top"><span class="badge">Ch.05</span><span class="pill">학부 기초</span></div>
         <h3>토압</h3><p class="en">Lateral Earth Pressure</p>
         <div class="acts"><a class="btn primary" href="지반공학_Ch05_토압_인터랙티브.html">인터랙티브 강의</a><a class="btn" href="지반공학_Ch05_토압_강의노트.pdf" target="_blank">강의노트 PDF</a></div>
       </article>
-      <article class="card" data-q="흙막이 구조물 Earth Retaining & Excavation ch06">
+      <article class="card" data-q="흙막이 구조물 Earth Retaining & Excavation ch06 Terzaghi-Peck 흙막이 토압 & 히빙 시뮬레이터">
         <div class="c-top"><span class="badge">Ch.06</span><span class="pill">학부 기초</span></div>
         <h3>흙막이 구조물</h3><p class="en">Earth Retaining & Excavation</p>
         <div class="acts"><a class="btn primary" href="지반공학_Ch06_흙막이_구조물_인터랙티브.html">인터랙티브 강의</a><a class="btn" href="지반공학_Ch06_흙막이_구조물_강의노트.pdf" target="_blank">강의노트 PDF</a></div>
       </article>
-      <article class="card" data-q="사면안정 Slope Stability ch07">
+      <article class="card" data-q="사면안정 Slope Stability ch07 무한사면 안정해석 & 강우 침투 시뮬레이터">
         <div class="c-top"><span class="badge">Ch.07</span><span class="pill">학부 기초</span></div>
         <h3>사면안정</h3><p class="en">Slope Stability</p>
         <div class="acts"><a class="btn primary" href="지반공학_Ch07_사면안정_인터랙티브.html">인터랙티브 강의</a><a class="btn" href="지반공학_Ch07_사면안정_강의노트.pdf" target="_blank">강의노트 PDF</a></div>
       </article>
-      <article class="card" data-q="지중응력 및 내진 Geostatic Stress & Seismic Geotechnics ch08">
+      <article class="card" data-q="지중응력 및 내진 Geostatic Stress & Seismic Geotechnics ch08 지중응력(2:1·Boussinesq) & 액상화 시뮬레이터">
         <div class="c-top"><span class="badge">Ch.08</span><span class="pill">학부 기초</span></div>
         <h3>지중응력 및 내진</h3><p class="en">Geostatic Stress & Seismic Geotechnics</p>
         <div class="acts"><a class="btn primary" href="지반공학_Ch08_지중응력_및_내진_인터랙티브.html">인터랙티브 강의</a><a class="btn" href="지반공학_Ch08_지중응력_및_내진_강의노트.pdf" target="_blank">강의노트 PDF</a></div>
       </article>
-      <article class="card" data-q="압밀 Consolidation ch09">
+      <article class="card" data-q="압밀 Consolidation ch09 Terzaghi 1차원 압밀침하량 & 압밀시간 시뮬레이터">
         <div class="c-top"><span class="badge">Ch.09</span><span class="pill">학부 기초</span></div>
         <h3>압밀</h3><p class="en">Consolidation</p>
         <div class="acts"><a class="btn primary" href="지반공학_Ch09_압밀_인터랙티브.html">인터랙티브 강의</a><a class="btn" href="지반공학_Ch09_압밀_강의노트.pdf" target="_blank">강의노트 PDF</a></div>
       </article>
-      <article class="card" data-q="지반조사 Site Investigation ch10">
+      <article class="card" data-q="지반조사 Site Investigation ch10 SPT N값 보정 & 불교란 시료 면적비 시뮬레이터">
         <div class="c-top"><span class="badge">Ch.10</span><span class="pill">학부 기초</span></div>
         <h3>지반조사</h3><p class="en">Site Investigation</p>
         <div class="acts"><a class="btn primary" href="지반공학_Ch10_지반조사_인터랙티브.html">인터랙티브 강의</a><a class="btn" href="지반공학_Ch10_지반조사_강의노트.pdf" target="_blank">강의노트 PDF</a></div>
       </article>
-      <article class="card" data-q="얕은기초 Shallow Foundations ch11">
+      <article class="card" data-q="얕은기초 Shallow Foundations ch11 Terzaghi 얕은기초 극한지지력 & 탄성침하 시뮬레이터">
         <div class="c-top"><span class="badge">Ch.11</span><span class="pill">학부 기초</span></div>
         <h3>얕은기초</h3><p class="en">Shallow Foundations</p>
         <div class="acts"><a class="btn primary" href="지반공학_Ch11_얕은기초_인터랙티브.html">인터랙티브 강의</a><a class="btn" href="지반공학_Ch11_얕은기초_강의노트.pdf" target="_blank">강의노트 PDF</a></div>
       </article>
-      <article class="card" data-q="깊은기초 Deep Foundations ch12">
+      <article class="card" data-q="깊은기초 Deep Foundations ch12 단말뚝 정적지지력 & 군말뚝 효율 시뮬레이터">
         <div class="c-top"><span class="badge">Ch.12</span><span class="pill">학부 기초</span></div>
         <h3>깊은기초</h3><p class="en">Deep Foundations</p>
         <div class="acts"><a class="btn primary" href="지반공학_Ch12_깊은기초_인터랙티브.html">인터랙티브 강의</a><a class="btn" href="지반공학_Ch12_깊은기초_강의노트.pdf" target="_blank">강의노트 PDF</a></div>
       </article>
-      <article class="card" data-q="연약지반 개량 Soft Ground Improvement ch13">
+      <article class="card" data-q="연약지반 개량 Soft Ground Improvement ch13 PBD 연직배수(Barron) & 쌍곡선 침하예측 시뮬레이터">
         <div class="c-top"><span class="badge">Ch.13</span><span class="pill">학부 기초</span></div>
         <h3>연약지반 개량</h3><p class="en">Soft Ground Improvement</p>
         <div class="acts"><a class="btn primary" href="지반공학_Ch13_연약지반_개량_인터랙티브.html">인터랙티브 강의</a><a class="btn" href="지반공학_Ch13_연약지반_개량_강의노트.pdf" target="_blank">강의노트 PDF</a></div>
       </article>
-      <article class="card" data-q="암반 및 터널 Rock Mechanics & Tunneling ch14">
+      <article class="card" data-q="암반 및 터널 Rock Mechanics & Tunneling ch14 RMR & Q-System 암반분류 + NATM GRC 시뮬레이터">
         <div class="c-top"><span class="badge">Ch.14</span><span class="pill">학부 기초</span></div>
         <h3>암반 및 터널</h3><p class="en">Rock Mechanics & Tunneling</p>
         <div class="acts"><a class="btn primary" href="지반공학_Ch14_암반_및_터널_인터랙티브.html">인터랙티브 강의</a><a class="btn" href="지반공학_Ch14_암반_및_터널_강의노트.pdf" target="_blank">강의노트 PDF</a></div>
       </article></div>
   </section>
+
+  <!-- PANEL 2: ADVANCED 8 MODULES -->
   <section class="panel " id="panelAdv">
     <div class="sec-info adv"><strong>실무자 심화편 (Practitioner &amp; PE Edition):</strong> 설계심의·기술사 수준으로 SHANSEP, 이방성 침투·필터, 응력경로·FEM 모델, 대심도 굴착·어스앵커, SSR-FEM·암반사면, Hansbo 스미어, Fellenius 중립면, Hoek-Brown·NATM·TBM 실무를 심화 정리했습니다.</div>
     <div class="grid">
-      <article class="card adv" data-q="지반조사 및 지반정수 산정 Site Investigation & Parameter Derivation adv01">
+      <article class="card adv" data-q="지반조사 및 지반정수 산정 Site Investigation & Parameter Derivation adv01 SPT/CPT 상관식 & SHANSEP 설계정수 산정기">
         <div class="c-top"><span class="badge adv">Adv.01</span><span class="pill adv">실무 심화</span></div>
         <h3>지반조사 및 지반정수 산정</h3><p class="en">Site Investigation & Parameter Derivation</p>
         <div class="acts"><a class="btn primary adv" href="../advanced/지반공학_심화_Adv01_지반조사_지반정수_인터랙티브.html">실무 인터랙티브</a><a class="btn" href="../advanced/지반공학_심화_Adv01_지반조사_지반정수_강의노트.pdf" target="_blank">심화 PDF</a></div>
       </article>
-      <article class="card adv" data-q="이방성 침투·필댐 필터 및 굴착 차수·배수 Anisotropic Seepage, Filters & Dewatering adv02">
+      <article class="card adv" data-q="이방성 침투·필댐 필터 및 굴착 차수·배수 Anisotropic Seepage, Filters & Dewatering adv02 이방성 침투(kh/kv) & Terzaghi 필터 검증기">
         <div class="c-top"><span class="badge adv">Adv.02</span><span class="pill adv">실무 심화</span></div>
         <h3>이방성 침투·필댐 필터 및 굴착 차수·배수</h3><p class="en">Anisotropic Seepage, Filters & Dewatering</p>
         <div class="acts"><a class="btn primary adv" href="../advanced/지반공학_심화_Adv02_이방성침투_차수배수_인터랙티브.html">실무 인터랙티브</a><a class="btn" href="../advanced/지반공학_심화_Adv02_이방성침투_차수배수_강의노트.pdf" target="_blank">심화 PDF</a></div>
       </article>
-      <article class="card adv" data-q="응력경로·불포화토 및 수치해석 구성모델 Stress Paths, Unsaturated Soil & Constitutive Models adv03">
+      <article class="card adv" data-q="응력경로·불포화토 및 수치해석 구성모델 Stress Paths, Unsaturated Soil & Constitutive Models adv03 MIT p'-q 응력경로 & 불포화토 전단강도 시뮬레이터">
         <div class="c-top"><span class="badge adv">Adv.03</span><span class="pill adv">실무 심화</span></div>
         <h3>응력경로·불포화토 및 수치해석 구성모델</h3><p class="en">Stress Paths, Unsaturated Soil & Constitutive Models</p>
         <div class="acts"><a class="btn primary adv" href="../advanced/지반공학_심화_Adv03_응력경로_수치해석_인터랙티브.html">실무 인터랙티브</a><a class="btn" href="../advanced/지반공학_심화_Adv03_응력경로_수치해석_강의노트.pdf" target="_blank">심화 PDF</a></div>
       </article>
-      <article class="card adv" data-q="도심지 대심도 굴착·흙막이 및 어스앵커 Deep Excavation, Retaining Walls & Ground Anchors adv04">
+      <article class="card adv" data-q="도심지 대심도 굴착·흙막이 및 어스앵커 Deep Excavation, Retaining Walls & Ground Anchors adv04 피압수 융기·어스앵커 정착장·인접침하 시뮬레이터">
         <div class="c-top"><span class="badge adv">Adv.04</span><span class="pill adv">실무 심화</span></div>
         <h3>도심지 대심도 굴착·흙막이 및 어스앵커</h3><p class="en">Deep Excavation, Retaining Walls & Ground Anchors</p>
         <div class="acts"><a class="btn primary adv" href="../advanced/지반공학_심화_Adv04_대심도굴착_어스앵커_인터랙티브.html">실무 인터랙티브</a><a class="btn" href="../advanced/지반공학_심화_Adv04_대심도굴착_어스앵커_강의노트.pdf" target="_blank">심화 PDF</a></div>
       </article>
-      <article class="card adv" data-q="사면안정·강우침투 및 암반사면 보강설계 Slope Stability, Rainfall & Rock Slopes adv05">
+      <article class="card adv" data-q="사면안정·강우침투 및 암반사면 보강설계 Slope Stability, Rainfall & Rock Slopes adv05 암반 평면파괴(균열수압) & 강도감소법(SSR) 시뮬레이터">
         <div class="c-top"><span class="badge adv">Adv.05</span><span class="pill adv">실무 심화</span></div>
         <h3>사면안정·강우침투 및 암반사면 보강설계</h3><p class="en">Slope Stability, Rainfall & Rock Slopes</p>
         <div class="acts"><a class="btn primary adv" href="../advanced/지반공학_심화_Adv05_사면안정_암반보강_인터랙티브.html">실무 인터랙티브</a><a class="btn" href="../advanced/지반공학_심화_Adv05_사면안정_암반보강_강의노트.pdf" target="_blank">심화 PDF</a></div>
       </article>
-      <article class="card adv" data-q="연약지반 스미어 압밀·측방유동 및 계측역해석 Soft Ground PBD, Lateral Flow & Back-Analysis adv06">
+      <article class="card adv" data-q="연약지반 스미어 압밀·측방유동 및 계측역해석 Soft Ground PBD, Lateral Flow & Back-Analysis adv06 Hansbo 스미어 PBD 압밀 & 측방유동 시뮬레이터">
         <div class="c-top"><span class="badge adv">Adv.06</span><span class="pill adv">실무 심화</span></div>
         <h3>연약지반 스미어 압밀·측방유동 및 계측역해석</h3><p class="en">Soft Ground PBD, Lateral Flow & Back-Analysis</p>
         <div class="acts"><a class="btn primary adv" href="../advanced/지반공학_심화_Adv06_연약지반_계측역해석_인터랙티브.html">실무 인터랙티브</a><a class="btn" href="../advanced/지반공학_심화_Adv06_연약지반_계측역해석_강의노트.pdf" target="_blank">심화 PDF</a></div>
       </article>
-      <article class="card adv" data-q="말뚝 중립면 통합설계·수평말뚝 및 내진·액상화 Advanced Foundations, Piled Rafts & Seismic LPI adv07">
+      <article class="card adv" data-q="말뚝 중립면 통합설계·수평말뚝 및 내진·액상화 Advanced Foundations, Piled Rafts & Seismic LPI adv07 Fellenius 중립면 & Chang 수평말뚝 시뮬레이터">
         <div class="c-top"><span class="badge adv">Adv.07</span><span class="pill adv">실무 심화</span></div>
         <h3>말뚝 중립면 통합설계·수평말뚝 및 내진·액상화</h3><p class="en">Advanced Foundations, Piled Rafts & Seismic LPI</p>
         <div class="acts"><a class="btn primary adv" href="../advanced/지반공학_심화_Adv07_말뚝중립면_내진액상화_인터랙티브.html">실무 인터랙티브</a><a class="btn" href="../advanced/지반공학_심화_Adv07_말뚝중립면_내진액상화_강의노트.pdf" target="_blank">심화 PDF</a></div>
       </article>
-      <article class="card adv" data-q="암반공학(Hoek-Brown)·NATM 및 TBM 터널 실무 Rock Engineering, NATM & TBM Tunneling adv08">
+      <article class="card adv" data-q="암반공학(Hoek-Brown)·NATM 및 TBM 터널 실무 Rock Engineering, NATM & TBM Tunneling adv08 Hoek-Brown 암반강도(GSI) & TBM 막장압 시뮬레이터">
         <div class="c-top"><span class="badge adv">Adv.08</span><span class="pill adv">실무 심화</span></div>
         <h3>암반공학(Hoek-Brown)·NATM 및 TBM 터널 실무</h3><p class="en">Rock Engineering, NATM & TBM Tunneling</p>
         <div class="acts"><a class="btn primary adv" href="../advanced/지반공학_심화_Adv08_암반공학_NATM_TBM_인터랙티브.html">실무 인터랙티브</a><a class="btn" href="../advanced/지반공학_심화_Adv08_암반공학_NATM_TBM_강의노트.pdf" target="_blank">심화 PDF</a></div>
@@ -190,13 +280,16 @@ footer{text-align:center;color:#64748B;font-size:12.5px;padding:20px;border-top:
 <footer>아주대학교 건설시스템공학과 지반공학 통합 강의 포털 · PC·태블릿·모바일 반응형 지원</footer>
 <script>
 function setTab(t) {
+  document.getElementById('tabGuide').classList.toggle('active', t === 'guide');
   document.getElementById('tabBasic').classList.toggle('active', t === 'basic');
   document.getElementById('tabAdv').classList.toggle('active', t === 'adv');
+  document.getElementById('panelGuide').classList.toggle('active', t === 'guide');
   document.getElementById('panelBasic').classList.toggle('active', t === 'basic');
   document.getElementById('panelAdv').classList.toggle('active', t === 'adv');
 }
 function filterCards(q) {
   const s = (q || '').trim().toLowerCase();
+  if (s && document.getElementById('panelGuide').classList.contains('active')) setTab('basic');
   document.querySelectorAll('.card').forEach(c => {
     c.style.display = !s || c.dataset.q.toLowerCase().includes(s) ? '' : 'none';
   });
